@@ -1,0 +1,130 @@
+name: veterinaria
+
+x-healthcheck: &healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 20
+  start_period: 30s
+
+x-servicio-negocio: &servicio-negocio
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    eureka-server:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vet-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U $${POSTGRES_USER} -d db_inventario -c 'SELECT 1' > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  eureka-server:
+    build: ./eureka-server
+    container_name: vet-eureka
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8761
+      EUREKA_HOSTNAME: eureka-server
+    ports:
+      - "8761:8761"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP"]
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: vet-gateway
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8090
+      EUREKA_URL: ${EUREKA_URL:-http://eureka-server:8761/eureka/}
+    ports:
+      - "8090:8090"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8090/actuator/health | grep -q UP"]
+
+  ms-usuarios:
+    <<: *servicio-negocio
+    build: ./ms-usuarios
+    container_name: vet-ms-usuarios
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://postgres:5432/db_usuarios
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      EUREKA_URL: ${EUREKA_URL:-http://eureka-server:8761/eureka/}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
+
+  ms-clinica:
+    <<: *servicio-negocio
+    build: ./ms-clinica
+    container_name: vet-ms-clinica
+    environment:
+      SERVER_PORT: 8082
+      DB_URL: jdbc:postgresql://postgres:5432/db_clinica
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      EUREKA_URL: ${EUREKA_URL:-http://eureka-server:8761/eureka/}
+    ports:
+      - "8082:8082"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q UP"]
+
+  ms-inventario:
+    <<: *servicio-negocio
+    build: ./ms-inventario
+    container_name: vet-ms-inventario
+    environment:
+      SERVER_PORT: 8083
+      DB_URL: jdbc:postgresql://postgres:5432/db_inventario
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      EUREKA_URL: ${EUREKA_URL:-http://eureka-server:8761/eureka/}
+    ports:
+      - "8083:8083"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q UP"]
+
+  frontend-web:
+    build: ./frontend-web
+    container_name: vet-frontend
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      GATEWAY_URL: http://api-gateway:8090
+      EUREKA_URL: ${EUREKA_URL:-http://eureka-server:8761/eureka/}
+    ports:
+      - "8080:8080"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+
+volumes:
+  postgres-data:

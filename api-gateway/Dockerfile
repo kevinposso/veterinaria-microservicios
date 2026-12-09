@@ -1,0 +1,14 @@
+# Etapa 1: compilacion con Maven
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2,sharing=locked \
+    mvn -B -q package -DskipTests -Daether.connector.http.retryHandler.count=5
+
+# Etapa 2: imagen de ejecucion
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/app.jar app.jar
+EXPOSE 8090
+ENTRYPOINT ["java", "-jar", "app.jar"]
