@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${cita.id == null} ? 'Agendar cita' : 'Editar cita')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('citas')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo"><a class="enlace" th:href="@{/citas}">Citas</a></p>
+                <h1 th:text="${cita.id == null} ? 'Agendar cita' : 'Editar cita'">Cita</h1>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <div class="alerta alerta-aviso" th:if="${#lists.isEmpty(mascotas) or #lists.isEmpty(veterinarios)}">
+            Para agendar una cita debe existir al menos una mascota y un veterinario registrados.
+        </div>
+
+        <form class="panel formulario" method="post" th:action="@{/citas/guardar}" th:object="${cita}">
+            <input type="hidden" th:field="*{id}">
+            <div class="alerta alerta-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+            </div>
+
+            <fieldset>
+                <legend>Paciente y profesional</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="mascotaId">Mascota *</label>
+                        <select th:field="*{mascotaId}" required th:errorclass="invalido">
+                            <option value="">Seleccione una mascota</option>
+                            <option th:each="m : ${mascotas}" th:value="${m.id}"
+                                    th:text="|${m.nombre} (${m.especie}) · ${m.nombrePropietario}|">mascota</option>
+                        </select>
+                        <p class="error-campo" th:if="${#fields.hasErrors('mascotaId')}" th:errors="*{mascotaId}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="veterinarioId">Veterinario *</label>
+                        <select th:field="*{veterinarioId}" required th:errorclass="invalido">
+                            <option value="">Seleccione un veterinario</option>
+                            <option th:each="v : ${veterinarios}" th:value="${v.id}"
+                                    th:text="|${v.nombre} · ${v.especialidad}|">veterinario</option>
+                        </select>
+                        <p class="error-campo" th:if="${#fields.hasErrors('veterinarioId')}"
+                           th:errors="*{veterinarioId}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Detalle de la cita</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="fechaHora">Fecha y hora *</label>
+                        <input type="datetime-local" th:field="*{fechaHora}" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('fechaHora')}" th:errors="*{fechaHora}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="estado">Estado</label>
+                        <select th:field="*{estado}" th:errorclass="invalido">
+                            <option th:each="e : ${estados}" th:value="${e}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(e))}">estado</option>
+                        </select>
+                        <p class="error-campo" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></p>
+                    </div>
+                    <div class="campo campo-ancho">
+                        <label for="motivo">Motivo de la consulta *</label>
+                        <textarea th:field="*{motivo}" rows="3" maxlength="255" required
+                                  th:errorclass="invalido"></textarea>
+                        <p class="error-campo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="formulario-acciones">
+                <a class="boton boton-secundario" th:href="@{/citas}">Cancelar</a>
+                <button type="submit" class="boton boton-primario">Guardar</button>
+            </div>
+        </form>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Citas')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('citas')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo">Agenda</p>
+                <h1>Citas</h1>
+                <p class="subtitulo" th:text="${#lists.size(citas)} + ' citas'">0 citas</p>
+            </div>
+            <a class="boton boton-primario" th:href="@{/citas/nueva}">Agendar cita</a>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <form class="filtros" method="get" th:action="@{/citas}">
+            <label for="veterinarioId">Veterinario</label>
+            <select id="veterinarioId" name="veterinarioId" data-auto-enviar>
+                <option value="">Todos</option>
+                <option th:each="v : ${veterinarios}" th:value="${v.id}" th:text="${v.nombre}"
+                        th:selected="${v.id == veterinarioId}">veterinario</option>
+            </select>
+            <noscript><button type="submit" class="boton boton-secundario">Filtrar</button></noscript>
+        </form>
+
+        <section class="panel">
+            <div class="tabla-contenedor" th:unless="${#lists.isEmpty(citas)}">
+                <table class="tabla">
+                    <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Mascota</th>
+                        <th>Veterinario</th>
+                        <th>Motivo</th>
+                        <th>Estado</th>
+                        <th class="acciones-col"><span class="oculto">Acciones</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${citas}">
+                        <td class="nowrap destacado" th:text="${#temporals.format(c.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                        <td th:text="${c.mascotaNombre}">mascota</td>
+                        <td th:text="${c.veterinarioNombre}">veterinario</td>
+                        <td th:text="${c.motivo}">motivo</td>
+                        <td><span class="estado" th:classappend="'estado-' + ${#strings.toLowerCase(c.estado)}"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(c.estado))}">estado</span></td>
+                        <td class="acciones">
+                            <a class="boton boton-sutil" th:href="@{/citas/{id}/editar(id=${c.id})}">Editar</a>
+                            <form method="post" th:action="@{/citas/{id}/eliminar(id=${c.id})}"
+                                  th:attr="data-confirmar=|¿Eliminar la cita de ${c.mascotaNombre} del ${#temporals.format(c.fechaHora, 'dd/MM/yyyy HH:mm')}?|">
+                                <button type="submit" class="boton boton-peligro">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="vacio" th:if="${#lists.isEmpty(citas)}">No hay citas para mostrar.</p>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

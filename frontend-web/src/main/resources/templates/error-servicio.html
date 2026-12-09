@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo">Aviso</p>
+                <h1 th:text="${titulo}">Servicio no disponible</h1>
+            </div>
+        </header>
+
+        <section class="panel construccion">
+            <h2>No pudimos cargar la información</h2>
+            <p th:text="${mensaje}">Mensaje</p>
+            <a class="boton boton-primario" href="javascript:location.reload()">Reintentar</a>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

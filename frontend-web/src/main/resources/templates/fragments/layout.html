@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Clínica Veterinaria Huellitas'">Clínica Veterinaria</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/huella.svg}">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<aside class="barra-lateral" th:fragment="menu(activo)">
+    <a class="marca" th:href="@{/}">
+        <img th:src="@{/img/huella.svg}" alt="" width="34" height="34">
+        <span>
+            <strong>Huellitas</strong>
+            <small>Clínica veterinaria</small>
+        </span>
+    </a>
+    <nav class="menu" aria-label="Menú principal">
+        <a th:href="@{/}" th:classappend="${activo == 'inicio'} ? 'activo'">Inicio</a>
+        <a th:href="@{/mascotas}" th:classappend="${activo == 'mascotas'} ? 'activo'">Mascotas</a>
+        <a th:href="@{/veterinarios}" th:classappend="${activo == 'veterinarios'} ? 'activo'">Veterinarios</a>
+        <a th:href="@{/citas}" th:classappend="${activo == 'citas'} ? 'activo'">Citas</a>
+        <a th:href="@{/historias}" th:classappend="${activo == 'historias'} ? 'activo'">Historia clínica</a>
+        <a th:href="@{/medicamentos}" th:classappend="${activo == 'medicamentos'} ? 'activo'">Medicamentos</a>
+    </nav>
+    <a class="acceso" th:href="@{/login}" th:classappend="${activo == 'login'} ? 'activo'">Iniciar sesión</a>
+</aside>
+
+<div th:fragment="alertas" class="alertas">
+    <div class="alerta alerta-exito" role="status" th:if="${exito}" th:text="${exito}">Operación exitosa</div>
+    <div class="alerta alerta-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+</div>
+
+<footer class="pie" th:fragment="pie">
+    Proyecto final · Desarrollo de Software III · Arquitectura de microservicios
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${mascota.id == null} ? 'Registrar mascota' : 'Editar mascota')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('mascotas')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo"><a class="enlace" th:href="@{/mascotas}">Mascotas</a></p>
+                <h1 th:text="${mascota.id == null} ? 'Registrar mascota' : 'Editar ' + ${mascota.nombre}">Mascota</h1>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <form class="panel formulario" method="post" th:action="@{/mascotas/guardar}" th:object="${mascota}">
+            <input type="hidden" th:field="*{id}">
+            <div class="alerta alerta-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+            </div>
+
+            <fieldset>
+                <legend>Datos de la mascota</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" th:field="*{nombre}" maxlength="80" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="especie">Especie *</label>
+                        <input type="text" th:field="*{especie}" maxlength="40" list="especies" required
+                               th:errorclass="invalido">
+                        <datalist id="especies">
+                            <option value="Perro"></option>
+                            <option value="Gato"></option>
+                            <option value="Ave"></option>
+                            <option value="Conejo"></option>
+                            <option value="Reptil"></option>
+                        </datalist>
+                        <p class="error-campo" th:if="${#fields.hasErrors('especie')}" th:errors="*{especie}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="raza">Raza</label>
+                        <input type="text" th:field="*{raza}" maxlength="60" th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('raza')}" th:errors="*{raza}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaNacimiento">Fecha de nacimiento</label>
+                        <input type="date" th:field="*{fechaNacimiento}" th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('fechaNacimiento')}"
+                           th:errors="*{fechaNacimiento}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Propietario</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="nombrePropietario">Nombre completo *</label>
+                        <input type="text" th:field="*{nombrePropietario}" maxlength="100" required
+                               th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('nombrePropietario')}"
+                           th:errors="*{nombrePropietario}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="telefonoPropietario">Teléfono *</label>
+                        <input type="tel" th:field="*{telefonoPropietario}" maxlength="20" required
+                               th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('telefonoPropietario')}"
+                           th:errors="*{telefonoPropietario}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="formulario-acciones">
+                <a class="boton boton-secundario" th:href="@{/mascotas}">Cancelar</a>
+                <button type="submit" class="boton boton-primario">Guardar</button>
+            </div>
+        </form>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

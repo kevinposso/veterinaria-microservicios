@@ -1,10 +1,72 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Clinica Veterinaria</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
 <body>
-<h1>Clinica Veterinaria</h1>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('inicio')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo" th:text="${fechaHoy}">Fecha</p>
+                <h1>Resumen de la clínica</h1>
+                <p class="subtitulo">Estado general de pacientes, equipo médico y agenda.</p>
+            </div>
+            <a class="boton boton-primario" th:href="@{/citas/nueva}">Agendar cita</a>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <section class="indicadores" aria-label="Totales">
+            <a class="indicador" th:href="@{/mascotas}">
+                <span class="indicador-etiqueta">Mascotas registradas</span>
+                <strong class="indicador-valor" th:text="${resumen.totalMascotas}">0</strong>
+            </a>
+            <a class="indicador" th:href="@{/veterinarios}">
+                <span class="indicador-etiqueta">Veterinarios</span>
+                <strong class="indicador-valor" th:text="${resumen.totalVeterinarios}">0</strong>
+            </a>
+            <a class="indicador" th:href="@{/citas}">
+                <span class="indicador-etiqueta">Citas programadas</span>
+                <strong class="indicador-valor" th:text="${resumen.citasProgramadas}">0</strong>
+                <span class="indicador-nota" th:text="'de ' + ${resumen.totalCitas} + ' citas en total'">de 0</span>
+            </a>
+            <a class="indicador" th:href="@{/historias}">
+                <span class="indicador-etiqueta">Registros de historia clínica</span>
+                <strong class="indicador-valor" th:text="${resumen.totalHistorias}">0</strong>
+            </a>
+        </section>
+
+        <section class="panel">
+            <div class="panel-encabezado">
+                <h2>Próximas citas</h2>
+                <a class="enlace" th:href="@{/citas}">Ver agenda completa</a>
+            </div>
+            <div class="tabla-contenedor" th:unless="${#lists.isEmpty(proximasCitas)}">
+                <table class="tabla">
+                    <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Mascota</th>
+                        <th>Veterinario</th>
+                        <th>Motivo</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="cita : ${proximasCitas}">
+                        <td class="nowrap" th:text="${#temporals.format(cita.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                        <td th:text="${cita.mascotaNombre}">mascota</td>
+                        <td th:text="${cita.veterinarioNombre}">veterinario</td>
+                        <td th:text="${cita.motivo}">motivo</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="vacio" th:if="${#lists.isEmpty(proximasCitas)}">No hay citas programadas próximamente.</p>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
 </body>
 </html>

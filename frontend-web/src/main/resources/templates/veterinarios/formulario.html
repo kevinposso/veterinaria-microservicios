@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${veterinario.id == null} ? 'Registrar veterinario' : 'Editar veterinario')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('veterinarios')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo"><a class="enlace" th:href="@{/veterinarios}">Veterinarios</a></p>
+                <h1 th:text="${veterinario.id == null} ? 'Registrar veterinario' : 'Editar ' + ${veterinario.nombre}">Veterinario</h1>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <form class="panel formulario" method="post" th:action="@{/veterinarios/guardar}" th:object="${veterinario}">
+            <input type="hidden" th:field="*{id}">
+            <div class="alerta alerta-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+            </div>
+
+            <fieldset>
+                <legend>Datos del profesional</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="nombre">Nombre completo *</label>
+                        <input type="text" th:field="*{nombre}" maxlength="100" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="especialidad">Especialidad *</label>
+                        <input type="text" th:field="*{especialidad}" maxlength="80" list="especialidades" required
+                               th:errorclass="invalido">
+                        <datalist id="especialidades">
+                            <option value="Medicina general"></option>
+                            <option value="Cirugía"></option>
+                            <option value="Dermatología"></option>
+                            <option value="Odontología"></option>
+                            <option value="Animales exóticos"></option>
+                        </datalist>
+                        <p class="error-campo" th:if="${#fields.hasErrors('especialidad')}"
+                           th:errors="*{especialidad}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="telefono">Teléfono *</label>
+                        <input type="tel" th:field="*{telefono}" maxlength="20" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="correo">Correo electrónico *</label>
+                        <input type="email" th:field="*{correo}" maxlength="120" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="formulario-acciones">
+                <a class="boton boton-secundario" th:href="@{/veterinarios}">Cancelar</a>
+                <button type="submit" class="boton boton-primario">Guardar</button>
+            </div>
+        </form>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Veterinarios')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('veterinarios')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo">Equipo médico</p>
+                <h1>Veterinarios</h1>
+                <p class="subtitulo" th:text="${#lists.size(veterinarios)} + ' profesionales registrados'">0</p>
+            </div>
+            <a class="boton boton-primario" th:href="@{/veterinarios/nuevo}">Registrar veterinario</a>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <section class="panel">
+            <div class="tabla-contenedor" th:unless="${#lists.isEmpty(veterinarios)}">
+                <table class="tabla">
+                    <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Especialidad</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th class="acciones-col"><span class="oculto">Acciones</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="v : ${veterinarios}">
+                        <td class="destacado" th:text="${v.nombre}">Nombre</td>
+                        <td><span class="etiqueta" th:text="${v.especialidad}">especialidad</span></td>
+                        <td class="nowrap" th:text="${v.telefono}">telefono</td>
+                        <td th:text="${v.correo}">correo</td>
+                        <td class="acciones">
+                            <a class="boton boton-sutil" th:href="@{/citas(veterinarioId=${v.id})}">Agenda</a>
+                            <a class="boton boton-sutil" th:href="@{/veterinarios/{id}/editar(id=${v.id})}">Editar</a>
+                            <form method="post" th:action="@{/veterinarios/{id}/eliminar(id=${v.id})}"
+                                  th:attr="data-confirmar=|¿Eliminar a ${v.nombre}? Esta acción no se puede deshacer.|">
+                                <button type="submit" class="boton boton-peligro">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="vacio" th:if="${#lists.isEmpty(veterinarios)}">Aún no hay veterinarios registrados.</p>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

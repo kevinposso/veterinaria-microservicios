@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu(${menu})}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo">Módulo pendiente</p>
+                <h1 th:text="${titulo}">Título</h1>
+            </div>
+        </header>
+
+        <section class="panel construccion">
+            <svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true">
+                <rect x="8" y="58" width="104" height="10" rx="3" class="trazo-claro"/>
+                <path d="M24 58 L44 22 L64 58" class="trazo"/>
+                <path d="M34 40 h20" class="trazo"/>
+                <circle cx="88" cy="38" r="14" class="trazo"/>
+                <path d="M88 30 v9 l6 4" class="trazo"/>
+            </svg>
+            <h2>En construcción</h2>
+            <p th:text="${descripcion}">Descripción</p>
+            <a class="boton boton-secundario" th:href="@{/}">Volver al inicio</a>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>

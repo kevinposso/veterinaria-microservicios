@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historia clínica')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('historias')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo">Registros médicos</p>
+                <h1>Historia clínica</h1>
+                <p class="subtitulo" th:text="${#lists.size(historias)} + ' registros'">0 registros</p>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <div class="alerta alerta-aviso">
+            Consulta disponible. El registro de nuevas entradas con medicamento y descuento de inventario
+            se habilitará junto con el módulo de Medicamentos.
+        </div>
+
+        <form class="filtros" method="get" th:action="@{/historias}">
+            <label for="mascotaId">Mascota</label>
+            <select id="mascotaId" name="mascotaId" data-auto-enviar>
+                <option value="">Todas</option>
+                <option th:each="m : ${mascotas}" th:value="${m.id}" th:text="${m.nombre}"
+                        th:selected="${m.id == mascotaId}">mascota</option>
+            </select>
+            <noscript><button type="submit" class="boton boton-secundario">Filtrar</button></noscript>
+        </form>
+
+        <section class="panel">
+            <div class="tabla-contenedor" th:unless="${#lists.isEmpty(historias)}">
+                <table class="tabla">
+                    <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Mascota</th>
+                        <th>Diagnóstico</th>
+                        <th>Tratamiento</th>
+                        <th>Medicamento</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${historias}">
+                        <td class="nowrap destacado" th:text="${#temporals.format(h.fecha, 'dd/MM/yyyy')}">fecha</td>
+                        <td th:text="${h.mascotaNombre}">mascota</td>
+                        <td th:text="${h.diagnostico}">diagnostico</td>
+                        <td th:text="${h.tratamiento}">tratamiento</td>
+                        <td class="nowrap">
+                            <span th:if="${h.medicamentoId}" th:text="|#${h.medicamentoId} × ${h.cantidad}|">med</span>
+                            <span class="tenue" th:unless="${h.medicamentoId}">Sin medicamento</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="vacio" th:if="${#lists.isEmpty(historias)}">No hay registros de historia clínica.</p>
+        </section>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>
