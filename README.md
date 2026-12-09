@@ -1,38 +1,50 @@
-# Sistema de gestión para una clínica veterinaria
+# Sistema de gestión para una clínica veterinaria basado en microservicios
 
-Proyecto final de **Desarrollo de Software III**. Sistema para administrar mascotas, veterinarios, citas,
-historia clínica, inventario de medicamentos y usuarios de una clínica veterinaria, construido con una
-**arquitectura de microservicios** sobre Spring Boot, Spring Cloud y PostgreSQL.
+Aplicación web para administrar mascotas, veterinarios, citas, historia clínica, inventario de medicamentos
+y usuarios de una clínica veterinaria. Está construida con una arquitectura de microservicios sobre
+Spring Boot y Spring Cloud (Eureka y Gateway), con PostgreSQL como base de datos y Docker Compose para
+levantar todo el sistema con un solo comando.
 
-## Tecnologías
+Proyecto final de Desarrollo de Software III – Universidad del Valle, sede Tuluá. Docente: Mg(c). Juan Pablo Pinillos Reina.
 
-| Componente | Versión |
+| Integrante | Código |
+|---|---|
+| Kevin Steven Posso Sánchez | 2380636 |
+| Andrés Felipe Velásquez Moreno | 2459534 |
+| Juan Manuel Molina | 2459373 |
+| Alexander Zamora Sánchez | 2559731 |
+
+---
+
+## 1. Tecnologías y versiones
+
+| Tecnología | Versión |
 |---|---|
 | Java | 17 |
 | Spring Boot | 3.5.15 |
 | Spring Cloud | 2025.0.3 (Gateway 4.3.5, Netflix Eureka 4.3.3, OpenFeign 4.3.3, CircuitBreaker 3.3.3) |
 | PostgreSQL | 16 (imagen `postgres:16-alpine`) |
-| Thymeleaf | incluido en Spring Boot 3.5.15 |
+| Thymeleaf | 3.1 (incluido en Spring Boot) |
 | Maven | 3.9.9 (wrapper `mvnw` en cada proyecto) |
 | Docker / Docker Compose | Docker Desktop con Compose v2 |
 
-La pareja Spring Boot 3.5.15 + Spring Cloud 2025.0.3 es la que declara el propio BOM de Spring Cloud
-(`spring-cloud-dependencies-parent` 4.3.4 → `spring-boot.version` 3.5.15).
+Spring Boot 3.5.15 y Spring Cloud 2025.0.3 son versiones compatibles: el BOM de Spring Cloud 2025.0.3
+está construido sobre Spring Boot 3.5.15.
 
-## Arquitectura
+## 2. Arquitectura
 
 ```mermaid
 flowchart LR
-    U([Usuario / navegador]) -->|":8080"| FE[frontend-web<br/>Thymeleaf]
-    FE -->|"RestClient<br/>GATEWAY_URL"| GW[api-gateway<br/>:8090]
+    U([Navegador]) -->|":8080"| FE[frontend-web<br/>Thymeleaf]
+    FE -->|"HTTP (RestClient)"| GW[api-gateway<br/>:8090]
 
-    GW -->|"/api/usuarios/**<br/>lb://ms-usuarios"| MU[ms-usuarios<br/>:8081]
-    GW -->|"/api/clinica/**<br/>lb://ms-clinica"| MC[ms-clinica<br/>:8082]
-    GW -->|"/api/inventario/**<br/>lb://ms-inventario"| MI[ms-inventario<br/>:8083]
+    GW -->|"/api/usuarios/**"| MU[ms-usuarios<br/>:8081]
+    GW -->|"/api/clinica/**"| MC[ms-clinica<br/>:8082]
+    GW -->|"/api/inventario/**"| MI[ms-inventario<br/>:8083]
 
-    MC -. "OpenFeign + Circuit Breaker<br/>(pendiente)" .-> MI
+    MC -. "OpenFeign + Circuit Breaker" .-> MI
 
-    subgraph PG[PostgreSQL :5432 · contenedor único]
+    subgraph PG[PostgreSQL · un contenedor]
         DBU[(db_usuarios)]
         DBC[(db_clinica)]
         DBI[(db_inventario)]
@@ -50,151 +62,170 @@ flowchart LR
     MI -. registro .-> EU
 ```
 
-- **Descubrimiento de servicios:** todos los servicios se registran en Eureka. El gateway enruta por
-  **nombre de servicio** (`lb://ms-clinica`), nunca por IP o puerto fijo.
-- **Un solo punto de entrada:** el frontend solo conoce la URL del gateway (`GATEWAY_URL`).
-- **Base de datos por servicio:** un único contenedor PostgreSQL con tres bases independientes,
-  creadas por `database/init.sql`. Ningún servicio lee la base de otro.
-- **Referencias entre servicios:** `historia_clinica.medicamento_id` guarda el id de un medicamento de
-  `ms-inventario` sin llave foránea física (vive en otra base de datos).
-
-### Estructura del repositorio
-
-```
-eureka-server/      Servidor Eureka
-api-gateway/        Spring Cloud Gateway (WebFlux)
-ms-usuarios/        Usuarios y autenticación (esqueleto)
-ms-clinica/         Mascotas, veterinarios, citas e historia clínica (completo)
-ms-inventario/      Medicamentos e inventario (esqueleto)
-frontend-web/       Interfaz web con Thymeleaf
-database/init.sql   Crea db_usuarios, db_clinica y db_inventario
-docs/               Propuesta, documento final y capturas
-docker-compose.yml  Orquestación de todo el sistema
-TAREAS.md           Trabajo pendiente y reparto del equipo
-```
-
-Cada microservicio de negocio es un proyecto Maven independiente con los paquetes
-`controller`, `dto`, `service`, `repository`, `entity`, `mapper`, `exception` y `config`.
-El frontend usa `controller`, `dto`, `service` (clientes REST), `exception` y `config`.
-
-## Puertos
-
-| Servicio | Puerto | URL |
+| Servicio | Puerto | Responsabilidad |
 |---|---|---|
-| frontend-web | 8080 | http://localhost:8080 |
-| api-gateway | 8090 | http://localhost:8090 |
-| eureka-server | 8761 | http://localhost:8761 |
-| ms-usuarios | 8081 | http://localhost:8081/api/usuarios/ping |
-| ms-clinica | 8082 | http://localhost:8082/api/clinica/ping |
-| ms-inventario | 8083 | http://localhost:8083/api/inventario/ping |
-| PostgreSQL | 5433 en el host (5432 dentro de Docker) | `jdbc:postgresql://localhost:5433/db_clinica` |
+| `eureka-server` | 8761 | Registro y descubrimiento de servicios |
+| `api-gateway` | 8090 | Punto de entrada único a la API; enruta por nombre de servicio usando Eureka (`lb://...`) |
+| `ms-usuarios` | 8081 | Usuarios, roles (ADMIN, RECEPCIONISTA, VETERINARIO) e inicio de sesión |
+| `ms-clinica` | 8082 | Mascotas, veterinarios, citas e historia clínica |
+| `ms-inventario` | 8083 | Medicamentos y control de stock |
+| `frontend-web` | 8080 | Interfaz web; consume la API únicamente a través del gateway |
+| `postgres` | 5433 (host) / 5432 (red Docker) | Un contenedor con una base de datos por microservicio |
 
-> PostgreSQL se publica en el **5433** del host para no chocar con una instalación local en el 5432.
-> Se puede cambiar con la variable `POSTGRES_HOST_PORT` (ver `.env.example`).
+Principios del diseño:
 
-## Cómo ejecutar
+- **Una base de datos por servicio** (`db_usuarios`, `db_clinica`, `db_inventario`), creadas por
+  `database/init.sql`. Ningún servicio accede a la base de otro.
+- **Comunicación por el gateway:** el frontend solo conoce la URL del gateway (variable `GATEWAY_URL`).
+- **Configuración externa:** URLs, usuarios y contraseñas llegan por variables de entorno; nada queda escrito en el código.
+- **Patrón DTO + Service + Repository:** las APIs reciben y devuelven DTOs, nunca entidades JPA.
 
-Requisitos: **Docker Desktop** en ejecución. No hace falta tener Java ni Maven instalados: cada
-servicio se compila dentro de Docker (Dockerfile multi-stage).
+## 3. Cómo ejecutar
+
+### Requisitos previos
+
+- [Git](https://git-scm.com/downloads)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) **en ejecución**
+
+No es necesario instalar Java ni Maven: cada servicio se compila dentro de Docker (Dockerfile multi-stage).
+
+### Levantar el sistema
 
 ```bash
+git clone https://github.com/kevinposso/veterinaria-microservicios.git
+cd veterinaria-microservicios
 docker compose up --build -d
 ```
 
-La primera vez tarda varios minutos porque descarga las dependencias de Maven. Docker Compose
-respeta el orden de arranque con *healthchecks*: PostgreSQL → Eureka → microservicios y gateway → frontend.
+La primera ejecución tarda varios minutos porque descarga imágenes y dependencias de Maven.
+Los servicios arrancan en orden gracias a los *healthchecks*: PostgreSQL → Eureka → gateway y microservicios → frontend.
 
 ```bash
-docker compose ps                 # estado (todos deben quedar "healthy")
-docker compose logs -f ms-clinica # logs de un servicio
-docker compose up --build -d ms-clinica   # recompilar solo un servicio
-docker compose down               # detener
-docker compose down -v            # detener y BORRAR los datos de PostgreSQL
+docker compose ps        # todos los servicios deben aparecer como "healthy"
 ```
 
-Comprobaciones rápidas:
+### Detener
 
 ```bash
-curl http://localhost:8090/api/clinica/ping
-curl http://localhost:8090/api/clinica/mascotas
+docker compose down      # detiene los contenedores y conserva los datos
+docker compose down -v   # detiene y BORRA la base de datos (al volver a levantar se cargan los datos de ejemplo)
 ```
 
-En http://localhost:8761 deben aparecer **5 instancias**: API-GATEWAY, FRONTEND-WEB, MS-CLINICA,
-MS-INVENTARIO y MS-USUARIOS.
-
-### Ejecutar un servicio fuera de Docker (desarrollo)
-
-Con la infraestructura arriba (`docker compose up -d postgres eureka-server api-gateway`):
+Otros comandos útiles:
 
 ```bash
-cd ms-clinica
-./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+docker compose logs -f ms-clinica          # ver los logs de un servicio
+docker compose up --build -d ms-clinica    # recompilar y reiniciar un solo servicio
 ```
 
-Los valores por defecto de `application.yml` apuntan a `localhost` (PostgreSQL en 5433, Eureka en 8761).
-Toda la configuración se puede sobrescribir con variables de entorno:
+## 4. URLs para probar
 
-| Variable | Uso | Valor por defecto |
-|---|---|---|
-| `SERVER_PORT` | Puerto del servicio | el de la tabla de puertos |
-| `DB_URL` | URL JDBC | `jdbc:postgresql://localhost:5433/db_<servicio>` |
-| `DB_USER` / `DB_PASSWORD` | Credenciales de PostgreSQL | `postgres` / `postgres` |
-| `EUREKA_URL` | Servidor Eureka | `http://localhost:8761/eureka/` |
-| `GATEWAY_URL` | (frontend) URL del gateway | `http://localhost:8090` |
+| Qué | URL / conexión |
+|---|---|
+| Aplicación web | http://localhost:8080 |
+| Panel de Eureka (deben verse 5 servicios) | http://localhost:8761 |
+| API Gateway | http://localhost:8090 (por ejemplo http://localhost:8090/api/clinica/mascotas) |
+| PostgreSQL | `localhost:5433` · usuario `postgres` · contraseña `postgres` (solo desarrollo) |
 
-## Endpoints
+Bases de datos: `db_usuarios`, `db_clinica` y `db_inventario`. Ejemplo de conexión:
 
-Todos los endpoints se consumen **a través del gateway** (`http://localhost:8090`).
+```bash
+docker exec -it vet-postgres psql -U postgres -d db_clinica
+```
 
-### ms-clinica (`/api/clinica`)
+> PostgreSQL se publica en el puerto **5433** del equipo para no chocar con una instalación local en el 5432.
+> Se puede cambiar con la variable `POSTGRES_HOST_PORT` (ver `.env.example`).
+
+## 5. Modelo de datos (ms-clinica)
+
+```mermaid
+erDiagram
+    MASCOTA ||--o{ CITA : "tiene"
+    VETERINARIO ||--o{ CITA : "atiende"
+    MASCOTA ||--o{ HISTORIA_CLINICA : "registra"
+
+    MASCOTA {
+        bigint id PK
+        varchar nombre
+        varchar especie
+        varchar raza
+        date fecha_nacimiento
+        varchar nombre_propietario
+        varchar telefono_propietario
+    }
+    VETERINARIO {
+        bigint id PK
+        varchar nombre
+        varchar especialidad
+        varchar telefono
+        varchar correo UK
+    }
+    CITA {
+        bigint id PK
+        timestamp fecha_hora
+        varchar motivo
+        varchar estado "PROGRAMADA | ATENDIDA | CANCELADA"
+        bigint mascota_id FK
+        bigint veterinario_id FK
+    }
+    HISTORIA_CLINICA {
+        bigint id PK
+        date fecha
+        varchar diagnostico
+        varchar tratamiento
+        bigint medicamento_id "referencia a ms-inventario"
+        int cantidad
+        bigint mascota_id FK
+    }
+```
+
+| Tabla | Llaves foráneas |
+|---|---|
+| `mascota` | — |
+| `veterinario` | — (`correo` es único) |
+| `cita` | `mascota_id` → `mascota(id)`, `veterinario_id` → `veterinario(id)` |
+| `historia_clinica` | `mascota_id` → `mascota(id)` |
+
+`historia_clinica.medicamento_id` guarda el id de un medicamento de `ms-inventario`. **No tiene llave
+foránea física** porque esa tabla vive en otra base de datos; la consistencia se valida entre servicios.
+
+Reglas de integridad: no se puede eliminar una mascota con citas o historia clínica, ni un veterinario
+con citas asignadas (la API responde **409 Conflict**).
+
+Al arrancar, `ms-clinica` carga datos de ejemplo (`data.sql`): 4 veterinarios, 4 mascotas, 4 citas y
+3 registros de historia clínica.
+
+## 6. Endpoints principales
+
+Todos se consumen **a través del gateway** en `http://localhost:8090`.
+
+### ms-clinica — `/api/clinica`
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/clinica/ping` | Prueba de vida |
-| GET | `/api/clinica/resumen` | Totales para el inicio |
-| GET / POST | `/api/clinica/mascotas` | Listar / crear mascota |
-| GET / PUT / DELETE | `/api/clinica/mascotas/{id}` | Obtener / actualizar / eliminar |
-| GET | `/api/clinica/mascotas/{id}/historia` | Historia clínica de la mascota |
-| GET / POST | `/api/clinica/veterinarios` | Listar / crear veterinario |
-| GET / PUT / DELETE | `/api/clinica/veterinarios/{id}` | Obtener / actualizar / eliminar |
-| GET | `/api/clinica/veterinarios/{id}/citas` | Citas del veterinario |
-| GET / POST | `/api/clinica/citas` | Listar / crear cita |
-| GET / PUT / DELETE | `/api/clinica/citas/{id}` | Obtener / actualizar / eliminar |
-| GET | `/api/clinica/citas/veterinario/{veterinarioId}` | Citas por veterinario |
-| GET / POST | `/api/clinica/historias` | Listar / crear registro de historia clínica |
-| GET / PUT / DELETE | `/api/clinica/historias/{id}` | Obtener / actualizar / eliminar |
-| GET | `/api/clinica/historias/mascota/{mascotaId}` | Historia clínica por mascota |
+| GET | `/api/clinica/ping` | Prueba de funcionamiento |
+| GET | `/api/clinica/resumen` | Totales para la página de inicio |
+| GET · POST | `/api/clinica/mascotas` | Listar · crear |
+| GET · PUT · DELETE | `/api/clinica/mascotas/{id}` | Consultar · actualizar · eliminar |
+| GET · POST | `/api/clinica/veterinarios` | Listar · crear |
+| GET · PUT · DELETE | `/api/clinica/veterinarios/{id}` | Consultar · actualizar · eliminar |
+| GET · POST | `/api/clinica/citas` | Listar · crear |
+| GET · PUT · DELETE | `/api/clinica/citas/{id}` | Consultar · actualizar · eliminar |
+| GET | `/api/clinica/citas/veterinario/{veterinarioId}` | Citas de un veterinario |
+| GET · POST | `/api/clinica/historias` | Listar · crear registro de historia clínica |
+| GET · PUT · DELETE | `/api/clinica/historias/{id}` | Consultar · actualizar · eliminar |
+| GET | `/api/clinica/historias/mascota/{mascotaId}` | Historia clínica de una mascota |
 
-Ejemplos de cuerpo:
+Ejemplo:
 
-```json
-// POST /api/clinica/mascotas
-{ "nombre": "Max", "especie": "Perro", "raza": "Labrador", "fechaNacimiento": "2020-03-14",
-  "nombrePropietario": "Carlos Ruiz", "telefonoPropietario": "3201112233" }
-
-// POST /api/clinica/veterinarios
-{ "nombre": "Laura Gómez", "especialidad": "Medicina general", "telefono": "3104567890",
-  "correo": "laura.gomez@vetclinica.com" }
-
-// POST /api/clinica/citas   (estado opcional: PROGRAMADA por defecto)
-{ "fechaHora": "2026-12-15T09:00:00", "motivo": "Vacunación anual", "estado": "PROGRAMADA",
-  "mascotaId": 1, "veterinarioId": 1 }
-
-// POST /api/clinica/historias   (medicamentoId opcional; si se envía, cantidad es obligatoria)
-{ "fecha": "2026-12-01", "diagnostico": "Otitis", "tratamiento": "Gotas óticas",
-  "medicamentoId": 1, "cantidad": 2, "mascotaId": 1 }
+```bash
+curl -X POST http://localhost:8090/api/clinica/citas \
+  -H "Content-Type: application/json" \
+  -d '{"fechaHora":"2026-12-15T09:00:00","motivo":"Vacunacion anual","mascotaId":1,"veterinarioId":1}'
 ```
 
-Códigos de respuesta:
-
-| Código | Cuándo |
-|---|---|
-| 200 / 201 / 204 | Consulta, creación (con cabecera `Location`) y eliminación correctas |
-| 400 | Validación (`@Valid`), JSON mal formado, fecha o estado inválidos, id no numérico |
-| 404 | El recurso (o la mascota/veterinario referenciado) no existe |
-| 409 | Eliminar mascota con citas o historia, eliminar veterinario con citas, correo duplicado |
-
-Formato de error:
+Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o JSON inválido,
+**404** si el recurso no existe y **409** en conflictos de integridad. Los errores tienen siempre el mismo formato:
 
 ```json
 {
@@ -207,45 +238,81 @@ Formato de error:
 }
 ```
 
-### ms-usuarios (`/api/usuarios`) y ms-inventario (`/api/inventario`)
+### ms-usuarios — `/api/usuarios`
 
-Por ahora solo exponen `GET /ping`. Los endpoints previstos están en [TAREAS.md](TAREAS.md).
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/usuarios/ping` | Prueba de funcionamiento |
+| GET · POST | `/api/usuarios` | Listar · crear usuario *(en desarrollo)* |
+| GET · PUT · DELETE | `/api/usuarios/{id}` | Consultar · actualizar · eliminar *(en desarrollo)* |
+| POST | `/api/usuarios/login` | Inicio de sesión con contraseña cifrada con BCrypt *(en desarrollo)* |
 
-## Frontend
+### ms-inventario — `/api/inventario`
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/inventario/ping` | Prueba de funcionamiento |
+| GET · POST | `/api/inventario/medicamentos` | Listar · crear medicamento *(en desarrollo)* |
+| GET · PUT · DELETE | `/api/inventario/medicamentos/{id}` | Consultar · actualizar · eliminar *(en desarrollo)* |
+| PUT | `/api/inventario/medicamentos/{id}/descontar` | Descontar stock al registrar una historia clínica *(en desarrollo)* |
+
+### Páginas del frontend
 
 | Ruta | Página |
 |---|---|
 | `/` | Inicio con totales y próximas citas |
-| `/mascotas` | Listado, registro, edición y eliminación |
-| `/veterinarios` | Listado, registro, edición y eliminación |
-| `/citas` | Agenda con filtro por veterinario, registro y edición (selects de mascota y veterinario) |
-| `/historias` | Consulta de historia clínica con filtro por mascota |
-| `/medicamentos` | En construcción |
-| `/login` | En construcción |
+| `/mascotas` | Listado, registro, edición y eliminación de mascotas |
+| `/veterinarios` | Listado, registro, edición y eliminación de veterinarios |
+| `/citas` | Agenda con filtro por veterinario, registro y edición |
+| `/historias` | Consulta de historia clínica por mascota |
+| `/medicamentos` | Inventario de medicamentos *(en desarrollo)* |
+| `/login` | Inicio de sesión *(en desarrollo)* |
 
-Los errores de validación de la API se muestran junto a cada campo del formulario, y los conflictos (409)
-como mensaje en la parte superior. Estilos propios en `static/css/estilos.css` (sin CDN).
+## 7. Estructura del repositorio
 
-## Estado de los servicios
+```
+veterinaria-microservicios/
+├── eureka-server/        Servidor de descubrimiento (Eureka)
+├── api-gateway/          Spring Cloud Gateway
+├── ms-usuarios/          Microservicio de usuarios
+├── ms-clinica/           Microservicio de mascotas, veterinarios, citas e historia clínica
+├── ms-inventario/        Microservicio de medicamentos
+├── frontend-web/         Aplicación web Thymeleaf
+├── database/
+│   └── init.sql          Crea db_usuarios, db_clinica y db_inventario
+├── docs/
+│   ├── propuesta/        Propuesta inicial del proyecto
+│   ├── documento-final/  Documento final (PDF)
+│   └── capturas/         Capturas de pantalla de las pruebas
+├── docker-compose.yml    Orquestación de todos los servicios
+├── .env.example          Variables opcionales (puerto y credenciales de PostgreSQL)
+├── README.md
+└── TAREAS.md             Trabajo pendiente y reparto del equipo
+```
 
-| Servicio | Estado |
-|---|---|
-| eureka-server | ✅ Completo |
-| api-gateway | ✅ Completo (rutas por nombre de servicio vía Eureka) |
-| ms-clinica | ✅ Completo: 4 entidades, CRUD, validaciones, errores 400/404/409, datos de ejemplo |
-| frontend-web | 🟡 Mascotas, veterinarios, citas e inicio completos; historia clínica solo consulta; medicamentos y login en construcción |
-| ms-usuarios | 🔴 Esqueleto con `/ping` (ver TAREAS.md) |
-| ms-inventario | 🔴 Esqueleto con `/ping` (ver TAREAS.md) |
+Cada microservicio es un proyecto Maven independiente, con su `mvnw`, su `Dockerfile` y esta organización de paquetes:
 
-## Datos de ejemplo
+```
+src/main/java/com/veterinaria/<servicio>/
+├── controller/   Endpoints REST
+├── dto/          Objetos de petición y respuesta
+├── service/      Lógica de negocio
+├── repository/   Repositorios Spring Data JPA
+├── entity/       Entidades JPA
+├── mapper/       Conversión entidad ↔ DTO
+├── exception/    Excepciones y manejador global de errores
+└── config/       Configuración
+```
 
-`ms-clinica/src/main/resources/data.sql` carga 4 veterinarios, 4 mascotas, 4 citas y 3 registros de
-historia clínica. Se ejecuta en cada arranque pero es **idempotente** (cada `INSERT` usa `WHERE NOT EXISTS`),
-no escribe ids a mano y resuelve las llaves foráneas por subconsulta.
+## 8. Estado actual
 
-## Flujo de trabajo con Git
+| Servicio | Estado | Detalle |
+|---|---|---|
+| `eureka-server` | ✅ Terminado | Registro de los 5 servicios |
+| `api-gateway` | ✅ Terminado | Rutas `/api/usuarios/**`, `/api/clinica/**` y `/api/inventario/**` |
+| `ms-clinica` | ✅ Terminado | 4 entidades, CRUD completo, validaciones, manejo de errores y datos de ejemplo |
+| `frontend-web` | 🟡 En desarrollo | Terminados: inicio, mascotas, veterinarios y citas. Pendientes: registro de historia clínica, medicamentos e inicio de sesión |
+| `ms-usuarios` | 🟡 En desarrollo | Estructura base y `/ping`; pendiente CRUD, roles y login con BCrypt |
+| `ms-inventario` | 🟡 En desarrollo | Estructura base y `/ping`; pendiente CRUD de medicamentos, descuento de stock, OpenFeign y Circuit Breaker |
 
-- Rama principal: `main` (siempre debe compilar y levantar con `docker compose up --build`).
-- Cada tarea en su propia rama (`feature/...`) y Pull Request hacia `main` con revisión de otro integrante.
-- Mensajes de commit en español con el formato `tipo(alcance): descripción`, por ejemplo
-  `feat(inventario): CRUD de medicamentos` o `fix(clinica): validar fecha de la cita`.
+El trabajo pendiente, su reparto y el flujo de Git del equipo están en **[TAREAS.md](TAREAS.md)**.
