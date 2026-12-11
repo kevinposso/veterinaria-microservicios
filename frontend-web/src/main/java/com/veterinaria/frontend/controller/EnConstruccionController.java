@@ -10,16 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class EnConstruccionController {
 
-    @GetMapping("/medicamentos")
-    public String medicamentos(Model model) {
-        model.addAttribute("menu", "medicamentos");
-        model.addAttribute("titulo", "Medicamentos");
-        model.addAttribute("descripcion",
-                "Aquí se gestionará el inventario de medicamentos (ms-inventario): registro, stock y descuentos "
-                        + "automáticos al registrar una historia clínica.");
-        return "en-construccion";
-    }
-
     @GetMapping("/login")
     public String login(Model model) {
         model.addAttribute("menu", "login");
