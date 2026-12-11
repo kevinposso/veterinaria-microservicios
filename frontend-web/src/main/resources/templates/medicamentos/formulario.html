@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar medicamento')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('medicamentos')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo"><a class="enlace" th:href="@{/medicamentos}">Medicamentos</a></p>
+                <h1>Registrar medicamento</h1>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <form class="panel formulario" method="post" th:action="@{/medicamentos/guardar}" th:object="${medicamento}">
+            <div class="alerta alerta-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+            </div>
+
+            <fieldset>
+                <legend>Datos del medicamento</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" th:field="*{nombre}" maxlength="100" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="presentacion">Presentación *</label>
+                        <input type="text" th:field="*{presentacion}" maxlength="60" required
+                               placeholder="Ej. Caja x 20 cápsulas" th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('presentacion')}"
+                           th:errors="*{presentacion}"></p>
+                    </div>
+                    <div class="campo campo-ancho">
+                        <label for="descripcion">Descripción</label>
+                        <input type="text" th:field="*{descripcion}" maxlength="255" th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Inventario</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="stock">Stock *</label>
+                        <input type="number" th:field="*{stock}" min="0" step="1" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="precio">Precio *</label>
+                        <input type="number" th:field="*{precio}" min="0" step="0.01" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaVencimiento">Fecha de vencimiento</label>
+                        <input type="date" th:field="*{fechaVencimiento}" th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('fechaVencimiento')}"
+                           th:errors="*{fechaVencimiento}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="formulario-acciones">
+                <a class="boton boton-secundario" th:href="@{/medicamentos}">Cancelar</a>
+                <button type="submit" class="boton boton-primario">Guardar</button>
+            </div>
+        </form>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>
