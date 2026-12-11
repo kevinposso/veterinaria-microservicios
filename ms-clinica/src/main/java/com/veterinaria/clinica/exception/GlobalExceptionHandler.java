@@ -37,6 +37,11 @@ public class GlobalExceptionHandler {
         return respuesta(HttpStatus.CONFLICT, ex.getMessage(), req, null);
     }
 
+    @ExceptionHandler(ServicioNoDisponibleException.class)
+    public ResponseEntity<ErrorResponse> noDisponible(ServicioNoDisponibleException ex, HttpServletRequest req) {
+        return respuesta(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), req, null);
+    }
+
     @ExceptionHandler(SolicitudInvalidaException.class)
     public ResponseEntity<ErrorResponse> solicitudInvalida(SolicitudInvalidaException ex, HttpServletRequest req) {
         return respuesta(HttpStatus.BAD_REQUEST, "Datos inválidos", req, Map.of(ex.getCampo(), ex.getMessage()));
