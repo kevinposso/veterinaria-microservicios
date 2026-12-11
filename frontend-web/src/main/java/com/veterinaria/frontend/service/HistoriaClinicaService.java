@@ -28,4 +28,8 @@ public class HistoriaClinicaService {
     public List<HistoriaClinicaDto> listarPorMascota(Long mascotaId) {
         return restClient.get().uri(RUTA + "/mascota/{id}", mascotaId).retrieve().body(LISTA);
     }
+
+    public HistoriaClinicaDto crear(HistoriaClinicaDto historia) {
+        return restClient.post().uri(RUTA).body(historia).retrieve().body(HistoriaClinicaDto.class);
+    }
 }
