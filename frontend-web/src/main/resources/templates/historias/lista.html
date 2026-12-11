@@ -10,16 +10,12 @@
             <div>
                 <p class="antetitulo">Registros médicos</p>
                 <h1>Historia clínica</h1>
-                <p class="subtitulo" th:text="${#lists.size(historias)} + ' registros'">0 registros</p>
+                <p class="subtitulo" th:text="${#lists.size(historias) == 1 ? '1 registro' : #lists.size(historias) + ' registros'}">0 registros</p>
             </div>
+            <a class="boton boton-primario" th:href="@{/historias/nueva}">Registrar historia</a>
         </header>
 
         <div th:replace="~{fragments/layout :: alertas}"></div>
-
-        <div class="alerta alerta-aviso">
-            Consulta disponible. El registro de nuevas entradas con medicamento y descuento de inventario
-            se habilitará junto con el módulo de Medicamentos.
-        </div>
 
         <form class="filtros" method="get" th:action="@{/historias}">
             <label for="mascotaId">Mascota</label>
@@ -50,7 +46,9 @@
                         <td th:text="${h.diagnostico}">diagnostico</td>
                         <td th:text="${h.tratamiento}">tratamiento</td>
                         <td class="nowrap">
-                            <span th:if="${h.medicamentoId}" th:text="|#${h.medicamentoId} × ${h.cantidad}|">med</span>
+                            <span th:if="${h.medicamentoId}"
+                                  th:with="nombre=${medicamentosPorId[h.medicamentoId]}"
+                                  th:text="${nombre != null ? nombre + ' × ' + h.cantidad : 'Medicamento #' + h.medicamentoId + ' × ' + h.cantidad}">medicamento</span>
                             <span class="tenue" th:unless="${h.medicamentoId}">Sin medicamento</span>
                         </td>
                     </tr>

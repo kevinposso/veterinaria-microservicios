@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar historia clínica')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('historias')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo"><a class="enlace" th:href="@{/historias}">Historia clínica</a></p>
+                <h1>Registrar historia clínica</h1>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <form class="panel formulario" method="post" th:action="@{/historias/guardar}" th:object="${historia}">
+            <div class="alerta alerta-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+            </div>
+
+            <fieldset>
+                <legend>Datos de la consulta</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="fecha">Fecha *</label>
+                        <input type="date" th:field="*{fecha}" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="mascotaId">Mascota *</label>
+                        <select th:field="*{mascotaId}" required th:errorclass="invalido">
+                            <option value="">Seleccione una mascota</option>
+                            <option th:each="m : ${mascotas}" th:value="${m.id}"
+                                    th:text="${m.nombre + ' · ' + m.nombrePropietario}">mascota</option>
+                        </select>
+                        <p class="error-campo" th:if="${#fields.hasErrors('mascotaId')}" th:errors="*{mascotaId}"></p>
+                    </div>
+                    <div class="campo campo-ancho">
+                        <label for="diagnostico">Diagnóstico *</label>
+                        <input type="text" th:field="*{diagnostico}" maxlength="500" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('diagnostico')}" th:errors="*{diagnostico}"></p>
+                    </div>
+                    <div class="campo campo-ancho">
+                        <label for="tratamiento">Tratamiento *</label>
+                        <input type="text" th:field="*{tratamiento}" maxlength="500" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('tratamiento')}" th:errors="*{tratamiento}"></p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Medicamento (opcional)</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="medicamentoId">Medicamento</label>
+                        <select th:field="*{medicamentoId}" th:errorclass="invalido">
+                            <option value="">Sin medicamento</option>
+                            <option th:each="m : ${medicamentos}" th:value="${m.id}"
+                                    th:text="|${m.nombre} (stock ${m.stock})|">medicamento</option>
+                        </select>
+                        <p class="error-campo" th:if="${#fields.hasErrors('medicamentoId')}" th:errors="*{medicamentoId}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="cantidad">Cantidad</label>
+                        <input type="number" th:field="*{cantidad}" min="1" step="1" th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('cantidad')}" th:errors="*{cantidad}"></p>
+                    </div>
+                </div>
+                <p class="tenue">La cantidad es obligatoria si selecciona un medicamento. El stock se descuenta automáticamente.</p>
+            </fieldset>
+
+            <div class="formulario-acciones">
+                <a class="boton boton-secundario" th:href="@{/historias}">Cancelar</a>
+                <button type="submit" class="boton boton-primario">Guardar</button>
+            </div>
+        </form>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>
