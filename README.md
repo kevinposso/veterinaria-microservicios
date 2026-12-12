@@ -243,18 +243,18 @@ Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/usuarios/ping` | Prueba de funcionamiento |
-| GET · POST | `/api/usuarios` | Listar · crear usuario *(en desarrollo)* |
-| GET · PUT · DELETE | `/api/usuarios/{id}` | Consultar · actualizar · eliminar *(en desarrollo)* |
-| POST | `/api/usuarios/login` | Inicio de sesión con contraseña cifrada con BCrypt *(en desarrollo)* |
+| GET · POST | `/api/usuarios` | Listar · crear usuario *(pendiente de implementación)* |
+| GET · PUT · DELETE | `/api/usuarios/{id}` | Consultar · actualizar · eliminar *(pendiente de implementación)* |
+| POST | `/api/usuarios/login` | Inicio de sesión con BCrypt *(pendiente de implementación)* |
 
 ### ms-inventario — `/api/inventario`
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/inventario/ping` | Prueba de funcionamiento |
-| GET · POST | `/api/inventario/medicamentos` | Listar · crear medicamento *(en desarrollo)* |
-| GET · PUT · DELETE | `/api/inventario/medicamentos/{id}` | Consultar · actualizar · eliminar *(en desarrollo)* |
-| PUT | `/api/inventario/medicamentos/{id}/descontar` | Descontar stock al registrar una historia clínica *(en desarrollo)* |
+| GET · POST | `/api/inventario/medicamentos` | Listar · crear medicamento |
+| GET · PUT · DELETE | `/api/inventario/medicamentos/{id}` | Consultar · actualizar · eliminar |
+| PUT | `/api/inventario/medicamentos/{id}/descontar` | Descontar stock al registrar una historia clínica |
 
 ### Páginas del frontend
 
@@ -265,8 +265,10 @@ Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o 
 | `/veterinarios` | Listado, registro, edición y eliminación de veterinarios |
 | `/citas` | Agenda con filtro por veterinario, registro y edición |
 | `/historias` | Consulta de historia clínica por mascota |
-| `/medicamentos` | Inventario de medicamentos *(en desarrollo)* |
-| `/login` | Inicio de sesión *(en desarrollo)* |
+| `/medicamentos` | Listado, alta y eliminación de medicamentos |
+| `/historias/nueva` | Registro de historia clínica con selección de mascota y medicamento |
+| `/medicamentos/nueva` | Formulario de alta de medicamento |
+| `/login` | Página temporal “En construcción”; autenticación pendiente de `ms-usuarios` |
 
 ## 7. Estructura del repositorio
 
@@ -310,9 +312,11 @@ src/main/java/com/veterinaria/<servicio>/
 |---|---|---|
 | `eureka-server` | ✅ Terminado | Registro de los 5 servicios |
 | `api-gateway` | ✅ Terminado | Rutas `/api/usuarios/**`, `/api/clinica/**` y `/api/inventario/**` |
-| `ms-clinica` | ✅ Terminado | 4 entidades, CRUD completo, validaciones, manejo de errores y datos de ejemplo |
-| `frontend-web` | 🟡 En desarrollo | Terminados: inicio, mascotas, veterinarios y citas. Pendientes: registro de historia clínica, medicamentos e inicio de sesión |
-| `ms-usuarios` | 🟡 En desarrollo | Estructura base y `/ping`; pendiente CRUD, roles y login con BCrypt |
-| `ms-inventario` | 🟡 En desarrollo | Estructura base y `/ping`; pendiente CRUD de medicamentos, descuento de stock, OpenFeign y Circuit Breaker |
+| `ms-clinica` | ✅ Implementado | CRUD de mascotas, veterinarios, citas e historias; validaciones, manejo de errores y conexión a inventario con OpenFeign/Resilience4j |
+| `frontend-web` | ✅ Parcialmente implementado | Inicio, mascotas, veterinarios, citas, historias y medicamentos. `/login` permanece en construcción |
+| `ms-usuarios` | 🟡 Base implementada | Aplicación y `/ping`; pendientes entidad, roles, repositorio, CRUD, BCrypt, semillas y login |
+| `ms-inventario` | ✅ Implementado | CRUD de medicamentos, validaciones y descuento de stock. La semilla de medicamentos está pendiente de integrar en esta rama |
+
+No hay credenciales de prueba de usuarios que puedan documentarse en este momento: `ms-usuarios/src/main/resources/data.sql`, la entidad `Usuario` y el endpoint `/api/usuarios/login` no están implementados en esta rama. No se deben usar credenciales supuestas.
 
 El trabajo pendiente, su reparto y el flujo de Git del equipo están en **[TAREAS.md](TAREAS.md)**.

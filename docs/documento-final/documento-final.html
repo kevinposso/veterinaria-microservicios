@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Huellitas - Documento final</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 17mm 16mm 18mm;
+      @bottom-center {
+        content: "Universidad del Valle - Sede Tuluá | Huellitas | Página " counter(page);
+        color: #607679;
+        font: 8pt Arial, sans-serif;
+      }
+    }
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      color: #20383a;
+      font: 10pt/1.48 Arial, Helvetica, sans-serif;
+      margin: 0;
+    }
+    h1, h2, h3 { color: #0b5556; }
+    h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 10pt; }
+    h2 { border-bottom: 2px solid #21a39a; font-size: 17pt; margin: 0 0 12pt; padding-bottom: 5pt; }
+    h3 { font-size: 12pt; margin: 14pt 0 6pt; }
+    p { margin: 5pt 0 8pt; }
+    ul, ol { margin: 4pt 0 9pt; padding-left: 20pt; }
+    li { margin: 3pt 0; }
+    table {
+      border-collapse: collapse;
+      font-size: 8.3pt;
+      margin: 7pt 0 12pt;
+      width: 100%;
+    }
+    th { background: #0b5556; color: white; text-align: left; }
+    th, td { border: 1px solid #c8d8d6; padding: 5pt 6pt; vertical-align: top; }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+    .cover {
+      align-items: center;
+      background: linear-gradient(160deg, #eff9f7, #ffffff 60%, #e8f4f1);
+      border: 1px solid #c8ded9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 255mm;
+      padding: 22mm 18mm;
+      page-break-after: always;
+      text-align: center;
+    }
+    .mark { color: #21a39a; font-size: 34pt; margin-bottom: 14pt; }
+    .cover .institution { color: #0b5556; font-size: 15pt; font-weight: bold; letter-spacing: 1.3pt; }
+    .cover .campus { color: #526a6b; font-size: 11pt; margin-top: 3pt; }
+    .cover h1 { font-size: 31pt; margin: 35pt 0 8pt; }
+    .cover .subtitle { color: #526a6b; font-size: 14pt; max-width: 125mm; }
+    .cover .course { font-size: 12pt; margin: 26pt 0 16pt; }
+    .cover .team { border-top: 1px solid #a9c8c2; margin-top: 8pt; padding-top: 13pt; width: 100%; }
+    .cover .team p { margin: 4pt; }
+    .cover .date { color: #526a6b; margin-top: 24pt; }
+    .section { page-break-before: always; }
+    .section.first { page-break-before: auto; }
+    .callout {
+      background: #eef7f5;
+      border-left: 4px solid #21a39a;
+      margin: 10pt 0;
+      padding: 8pt 10pt;
+    }
+    .warning { background: #fff6e6; border-left-color: #d78a1f; }
+    .small { color: #526a6b; font-size: 8.5pt; }
+    .diagram { border: 1px solid #c8d8d6; margin: 10pt 0; padding: 8pt; }
+    .diagram svg { display: block; height: auto; width: 100%; }
+    figure { margin: 10pt 0 14pt; page-break-inside: avoid; }
+    figure img { display: block; height: auto; max-height: 116mm; object-fit: contain; width: 100%; }
+    figcaption { color: #526a6b; font-size: 8.5pt; margin-top: 4pt; text-align: center; }
+    .placeholder {
+      align-items: center;
+      background: #fff6e6;
+      border: 1px dashed #d78a1f;
+      color: #71511e;
+      display: flex;
+      min-height: 34mm;
+      padding: 10pt;
+      text-align: center;
+    }
+    .figure-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7pt; }
+    .figure-grid figure { margin: 5pt 0 10pt; }
+    .figure-grid img { max-height: 73mm; }
+    .status { font-weight: bold; white-space: nowrap; }
+    .pass { color: #147047; }
+    .partial { color: #976414; }
+    .pending { color: #9b4b28; }
+    code { background: #f0f5f4; font-family: Consolas, monospace; font-size: 0.94em; padding: 1pt 3pt; }
+    .endpoint { font-family: Consolas, monospace; font-size: 7.7pt; overflow-wrap: anywhere; }
+    .footer-note { color: #607679; font-size: 8pt; margin-top: 12pt; }
+    @media screen {
+      body { margin: 18px auto; max-width: 850px; padding: 0 18px; }
+      .cover { min-height: 900px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="mark">✦</div>
+    <div class="institution">UNIVERSIDAD DEL VALLE</div>
+    <div class="campus">Sede Tuluá</div>
+    <h1>Huellitas</h1>
+    <div class="subtitle">Sistema web de gestión para una clínica veterinaria basado en microservicios</div>
+    <div class="course"><strong>Desarrollo de Software III</strong><br>Documento final del proyecto</div>
+    <div class="team">
+      <p><strong>Integrantes</strong></p>
+      <p>Kevin Steven Posso Sánchez · 2380636</p>
+      <p>Andrés Felipe Velásquez Moreno · 2459534</p>
+      <p>Juan Manuel Molina · 2459373</p>
+      <p>Alexander Zamora Sánchez · 2559731</p>
+      <p class="small">Docente: Mg(c). Juan Pablo Pinillos Reina</p>
+    </div>
+    <div class="date">Tuluá, Valle del Cauca · 11 de diciembre de 2026</div>
+  </header>
+
+  <section class="section first">
+    <h2>1. Introducción y objetivos</h2>
+    <p>La atención veterinaria requiere mantener en un mismo flujo la información de pacientes, responsables, profesionales, citas, historias clínicas y medicamentos. Cuando estos registros se administran de forma dispersa, aumenta el esfuerzo para consultar antecedentes, coordinar la agenda y controlar el inventario utilizado en los tratamientos.</p>
+    <p><strong>Huellitas</strong> es una aplicación web académica para apoyar la gestión diaria de una clínica veterinaria. Presenta pantallas de administración para mascotas, veterinarios, citas, historias clínicas y medicamentos. Su implementación distribuye la lógica en servicios Spring Boot, utiliza PostgreSQL para persistencia y expone las API a través de un gateway.</p>
+    <h3>Objetivo general</h3>
+    <p>Diseñar e implementar un sistema web modular para gestionar información clínica y operativa de una veterinaria, integrando servicios independientes y una interfaz accesible desde navegador.</p>
+    <h3>Objetivos específicos</h3>
+    <ul>
+      <li>Separar las responsabilidades de clínica, inventario y usuarios, con bases de datos independientes.</li>
+      <li>Implementar operaciones REST con validación, respuestas de error coherentes y acceso por API Gateway.</li>
+      <li>Integrar el descuento de inventario desde el registro de historias clínicas y manejar fallos del servicio remoto.</li>
+      <li>Proveer una interfaz web para consultar y administrar los procesos principales de la clínica.</li>
+      <li>Verificar los flujos principales mediante pruebas de API, revisión de persistencia y evidencias visuales.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>2. Arquitectura del sistema</h2>
+    <p>La solución se ejecuta en siete contenedores: PostgreSQL, Eureka, API Gateway, tres microservicios de negocio y la aplicación web. La evidencia de pruebas registró los siete contenedores saludables y cinco aplicaciones en estado <em>UP</em> en Eureka.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1000 570" role="img" aria-label="Diagrama de arquitectura de Huellitas">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#287c79"/></marker>
+          <marker id="dasharrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#71918c"/></marker>
+        </defs>
+        <rect x="14" y="12" width="972" height="535" rx="18" fill="#f7fbfa" stroke="#bfd7d2"/>
+        <g font-family="Arial, sans-serif" fill="#173c3d">
+          <rect x="32" y="52" width="170" height="72" rx="12" fill="#e1f3ef" stroke="#53aaa0"/><text x="117" y="83" text-anchor="middle" font-size="16" font-weight="bold">Navegador</text><text x="117" y="105" text-anchor="middle" font-size="12">cliente web</text>
+          <rect x="260" y="52" width="200" height="72" rx="12" fill="#d5efea" stroke="#53aaa0"/><text x="360" y="83" text-anchor="middle" font-size="16" font-weight="bold">frontend-web</text><text x="360" y="105" text-anchor="middle" font-size="12">Thymeleaf · :8080</text>
+          <rect x="525" y="52" width="200" height="72" rx="12" fill="#c6e8e2" stroke="#53aaa0"/><text x="625" y="83" text-anchor="middle" font-size="16" font-weight="bold">API Gateway</text><text x="625" y="105" text-anchor="middle" font-size="12">Spring Cloud · :8090</text>
+          <rect x="790" y="52" width="170" height="72" rx="12" fill="#f1f5ee" stroke="#8aa89f"/><text x="875" y="83" text-anchor="middle" font-size="16" font-weight="bold">Eureka</text><text x="875" y="105" text-anchor="middle" font-size="12">descubrimiento · :8761</text>
+          <rect x="100" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="210" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-usuarios</text><text x="210" y="273" text-anchor="middle" font-size="12">ping implementado · :8081</text>
+          <rect x="390" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="500" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-clinica</text><text x="500" y="273" text-anchor="middle" font-size="12">REST · OpenFeign · :8082</text>
+          <rect x="680" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="790" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-inventario</text><text x="790" y="273" text-anchor="middle" font-size="12">medicamentos · :8083</text>
+          <rect x="100" y="426" width="220" height="66" rx="11" fill="#e9eef8" stroke="#8495bd"/><text x="210" y="454" text-anchor="middle" font-size="15" font-weight="bold">db_usuarios</text><text x="210" y="475" text-anchor="middle" font-size="11">PostgreSQL 16</text>
+          <rect x="390" y="426" width="220" height="66" rx="11" fill="#e9eef8" stroke="#8495bd"/><text x="500" y="454" text-anchor="middle" font-size="15" font-weight="bold">db_clinica</text><text x="500" y="475" text-anchor="middle" font-size="11">PostgreSQL 16</text>
+          <rect x="680" y="426" width="220" height="66" rx="11" fill="#e9eef8" stroke="#8495bd"/><text x="790" y="454" text-anchor="middle" font-size="15" font-weight="bold">db_inventario</text><text x="790" y="475" text-anchor="middle" font-size="11">PostgreSQL 16</text>
+          <text x="500" y="525" text-anchor="middle" font-size="12" fill="#526a6b">PostgreSQL se publica en :5433 y escucha en :5432 dentro de Docker</text>
+        </g>
+        <g fill="none" stroke="#287c79" stroke-width="2.5" marker-end="url(#arrow)">
+          <path d="M202 88 H260"/><path d="M460 88 H525"/>
+          <path d="M625 124 V170 H210 V214"/><path d="M625 124 V214"/>
+          <path d="M625 124 V170 H790 V214"/>
+          <path d="M210 296 V426"/><path d="M500 296 V426"/><path d="M790 296 V426"/>
+          <path d="M610 255 H680"/>
+        </g>
+        <g fill="none" stroke="#71918c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#dasharrow)">
+          <path d="M725 88 H790"/><path d="M320 233 C480 180 730 180 790 124"/><path d="M610 225 C710 164 825 164 850 124"/>
+        </g>
+        <g font-family="Arial, sans-serif" font-size="11" fill="#426d68">
+          <text x="233" y="77">HTTP</text><text x="477" y="77">RestClient</text>
+          <text x="642" y="242">OpenFeign</text><text x="744" y="77">Eureka</text>
+        </g>
+      </svg>
+    </div>
+    <p class="small">Figura de arquitectura elaborada a partir de los módulos, puertos y relaciones identificados en el repositorio. La base de datos de usuarios está creada en PostgreSQL, pero su modelo de dominio aún no está implementado.</p>
+    <h3>Servicios y responsabilidades</h3>
+    <table>
+      <thead><tr><th>Componente</th><th>Puerto</th><th>Responsabilidad y estado comprobado</th></tr></thead>
+      <tbody>
+        <tr><td>frontend-web</td><td>8080</td><td>Interfaz Thymeleaf para inicio, mascotas, veterinarios, citas, historias y medicamentos; login muestra una página en construcción.</td></tr>
+        <tr><td>API Gateway</td><td>8090</td><td>Entrada única a las APIs y enrutamiento hacia servicios registrados en Eureka.</td></tr>
+        <tr><td>Eureka Server</td><td>8761</td><td>Registro y descubrimiento; la batería observó cinco servicios <em>UP</em>.</td></tr>
+        <tr><td>ms-usuarios</td><td>8081</td><td>Aplicación base con endpoint de ping; no incluye entidades, CRUD, BCrypt ni login.</td></tr>
+        <tr><td>ms-clinica</td><td>8082</td><td>Mascotas, veterinarios, citas e historias; integración de inventario por OpenFeign.</td></tr>
+        <tr><td>ms-inventario</td><td>8083</td><td>CRUD de medicamentos y descuento de stock.</td></tr>
+        <tr><td>PostgreSQL</td><td>5433 / 5432</td><td>Un contenedor; tres bases separadas por servicio.</td></tr>
+      </tbody>
+    </table>
+    <h3>Comunicación y tolerancia a fallos</h3>
+    <p>El navegador consume la aplicación web; los servicios de frontend consultan la API mediante RestClient a través del gateway. Gateway y microservicios se registran en Eureka. Para registrar una historia con medicamento, la clínica consulta y descuenta stock en inventario mediante OpenFeign. Resilience4j protege esa llamada: si inventario no está disponible, se devuelve HTTP 503 con el mensaje <code>El servicio de inventario no está disponible en este momento</code> y no se persiste la historia.</p>
+  </section>
+
+  <section class="section">
+    <h2>3. Modelo de datos</h2>
+    <p>Las bases se crean en <code>database/init.sql</code>. Los esquemas de clínica e inventario se derivan de las entidades JPA con <code>ddl-auto: update</code>. Los tipos SQL indicados corresponden a los tipos Java y anotaciones JPA observados.</p>
+    <h3>Base <code>db_clinica</code></h3>
+    <table>
+      <thead><tr><th>Tabla</th><th>Columnas y tipos principales</th><th>Relaciones y restricciones</th></tr></thead>
+      <tbody>
+        <tr><td>mascota</td><td><code>id BIGINT</code>; <code>nombre VARCHAR(80)</code>; <code>especie VARCHAR(40)</code>; <code>raza VARCHAR(60)</code>; <code>fecha_nacimiento DATE</code>; <code>nombre_propietario VARCHAR(100)</code>; <code>telefono_propietario VARCHAR(20)</code>.</td><td>Nombre, especie y datos del responsable obligatorios; raza y fecha pueden ser nulas. Una mascota puede tener citas e historias.</td></tr>
+        <tr><td>veterinario</td><td><code>id BIGINT</code>; <code>nombre VARCHAR(100)</code>; <code>especialidad VARCHAR(80)</code>; <code>telefono VARCHAR(20)</code>; <code>correo VARCHAR(120)</code>.</td><td>Campos obligatorios; correo único. Un veterinario puede atender varias citas.</td></tr>
+        <tr><td>cita</td><td><code>id BIGINT</code>; <code>fecha_hora TIMESTAMP</code>; <code>motivo VARCHAR(255)</code>; <code>estado VARCHAR(20)</code>; <code>mascota_id BIGINT</code>; <code>veterinario_id BIGINT</code>.</td><td>FK a mascota y veterinario; estado persistido como enum string: PROGRAMADA, ATENDIDA o CANCELADA.</td></tr>
+        <tr><td>historia_clinica</td><td><code>id BIGINT</code>; <code>fecha DATE</code>; <code>diagnostico VARCHAR(500)</code>; <code>tratamiento VARCHAR(500)</code>; <code>mascota_id BIGINT</code>; <code>medicamento_id BIGINT</code>; <code>cantidad INTEGER</code>.</td><td>FK a mascota. <code>medicamento_id</code> identifica un registro remoto de inventario y no tiene FK física entre bases.</td></tr>
+      </tbody>
+    </table>
+    <h3>Base <code>db_inventario</code></h3>
+    <table>
+      <thead><tr><th>Tabla</th><th>Columnas y tipos principales</th><th>Restricciones</th></tr></thead>
+      <tbody>
+        <tr><td>medicamento</td><td><code>id BIGINT</code>; <code>nombre VARCHAR(100)</code>; <code>descripcion VARCHAR(255)</code>; <code>presentacion VARCHAR(60)</code>; <code>stock INTEGER</code>; <code>precio NUMERIC(10,2)</code>; <code>fecha_vencimiento DATE</code>.</td><td>Nombre, presentación, stock y precio obligatorios; stock y precio no negativos según validación de API. Descripción y vencimiento opcionales.</td></tr>
+      </tbody>
+    </table>
+    <p>La evidencia de pruebas en la rama <code>docs/pruebas-sistema</code> verificó seis medicamentos iniciales. En esta rama del documento no está presente <code>ms-inventario/src/main/resources/data.sql</code>; la inclusión de esos datos depende de integrar el cambio de la Parte 1.</p>
+    <h3>Base <code>db_usuarios</code></h3>
+    <p>La base se crea, pero la versión inspeccionada de <code>ms-usuarios</code> solo tiene el ping y la configuración de conexión. No hay entidad Usuario, enum Rol, repositorio, tabla confirmada, hashes BCrypt ni datos semilla. Por ello no se documentan columnas ni credenciales como si estuvieran implementadas.</p>
+    <div class="callout warning"><strong>Seguridad:</strong> el uso de BCrypt forma parte del requisito de usuarios, pero no se pudo verificar en código ni en PostgreSQL y permanece pendiente.</div>
+  </section>
+
+  <section class="section">
+    <h2>4. Catálogo de endpoints</h2>
+    <p>Las rutas se invocan a través de <code>http://localhost:8090</code>. Los códigos se contrastaron con los controladores y, cuando se indica, con las pruebas del 11 de diciembre de 2026.</p>
+    <h3>ms-clinica · <code>/api/clinica</code></h3>
+    <table>
+      <thead><tr><th>Método y ruta</th><th>Descripción</th><th>Respuestas relevantes</th></tr></thead>
+      <tbody>
+        <tr><td class="endpoint">GET /api/clinica/ping</td><td>Disponibilidad del servicio.</td><td>200</td></tr>
+        <tr><td class="endpoint">GET /api/clinica/resumen</td><td>Totales para inicio.</td><td>200</td></tr>
+        <tr><td class="endpoint">GET /api/clinica/mascotas<br>GET /api/clinica/mascotas/{id}<br>GET /api/clinica/mascotas/{id}/historia</td><td>Listar, consultar mascota y consultar su historia.</td><td>200; 404 si no existe.</td></tr>
+        <tr><td class="endpoint">POST /api/clinica/mascotas</td><td>Crear mascota.</td><td>201; 400 validación; 409 conflicto de integridad.</td></tr>
+        <tr><td class="endpoint">PUT /api/clinica/mascotas/{id}<br>DELETE /api/clinica/mascotas/{id}</td><td>Actualizar o eliminar mascota.</td><td>200 / 204; 400; 404; 409 si tiene relaciones.</td></tr>
+        <tr><td class="endpoint">GET /api/clinica/veterinarios<br>GET /api/clinica/veterinarios/{id}<br>GET /api/clinica/veterinarios/{id}/citas</td><td>Listar, consultar y ver citas del profesional.</td><td>200; 404 si no existe.</td></tr>
+        <tr><td class="endpoint">POST /api/clinica/veterinarios</td><td>Crear veterinario.</td><td>201; 400 validación; 409 correo duplicado.</td></tr>
+        <tr><td class="endpoint">PUT /api/clinica/veterinarios/{id}<br>DELETE /api/clinica/veterinarios/{id}</td><td>Actualizar o eliminar veterinario.</td><td>200 / 204; 400; 404; 409 si tiene citas.</td></tr>
+        <tr><td class="endpoint">GET /api/clinica/citas<br>GET /api/clinica/citas/{id}<br>GET /api/clinica/citas/veterinario/{veterinarioId}</td><td>Listar, consultar y filtrar citas.</td><td>200; 404 si no existe.</td></tr>
+        <tr><td class="endpoint">POST /api/clinica/citas</td><td>Crear cita.</td><td>201; 400 validación; 404 mascota o veterinario inexistente.</td></tr>
+        <tr><td class="endpoint">PUT /api/clinica/citas/{id}<br>DELETE /api/clinica/citas/{id}</td><td>Actualizar o eliminar cita.</td><td>200 / 204; 400; 404.</td></tr>
+        <tr><td class="endpoint">GET /api/clinica/historias<br>GET /api/clinica/historias/{id}<br>GET /api/clinica/historias/mascota/{mascotaId}</td><td>Consultar historias clínicas.</td><td>200; 404 si no existe.</td></tr>
+        <tr><td class="endpoint">POST /api/clinica/historias</td><td>Crear historia; opcionalmente consultar y descontar medicamento.</td><td>201; 400; 404 mascota/medicamento; 409 stock insuficiente; 503 inventario no disponible.</td></tr>
+        <tr><td class="endpoint">PUT /api/clinica/historias/{id}<br>DELETE /api/clinica/historias/{id}</td><td>Actualizar o eliminar historia.</td><td>200 / 204; 400; 404.</td></tr>
+      </tbody>
+    </table>
+    <h3>ms-inventario · <code>/api/inventario</code></h3>
+    <table>
+      <thead><tr><th>Método y ruta</th><th>Descripción</th><th>Respuestas relevantes</th></tr></thead>
+      <tbody>
+        <tr><td class="endpoint">GET /api/inventario/ping</td><td>Disponibilidad del servicio.</td><td>200</td></tr>
+        <tr><td class="endpoint">GET /api/inventario/medicamentos<br>GET /api/inventario/medicamentos/{id}</td><td>Listar y consultar medicamentos.</td><td>200; 404 si no existe.</td></tr>
+        <tr><td class="endpoint">POST /api/inventario/medicamentos</td><td>Crear medicamento.</td><td>201; 400 validación.</td></tr>
+        <tr><td class="endpoint">PUT /api/inventario/medicamentos/{id}</td><td>Actualizar medicamento.</td><td>200; 400; 404.</td></tr>
+        <tr><td class="endpoint">PUT /api/inventario/medicamentos/{id}/descontar</td><td>Descontar unidades del stock.</td><td>200; 400; 404; 409 stock insuficiente.</td></tr>
+        <tr><td class="endpoint">DELETE /api/inventario/medicamentos/{id}</td><td>Eliminar medicamento.</td><td>204; 404.</td></tr>
+      </tbody>
+    </table>
+    <h3>ms-usuarios · <code>/api/usuarios</code></h3>
+    <table>
+      <thead><tr><th>Método y ruta</th><th>Estado comprobado</th><th>Respuesta</th></tr></thead>
+      <tbody>
+        <tr><td class="endpoint">GET /api/usuarios/ping</td><td>Implementado y probado.</td><td>200</td></tr>
+        <tr><td class="endpoint">GET /api/usuarios<br>GET /api/usuarios/{id}<br>POST /api/usuarios<br>PUT /api/usuarios/{id}<br>DELETE /api/usuarios/{id}<br>POST /api/usuarios/login</td><td>Pendientes; no hay controladores para estas rutas en la rama inspeccionada.</td><td>Sin resultado verificable; el 401 de credenciales inválidas aún no se puede probar.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warning">El código 401 corresponde al requisito de login descrito en <code>TAREAS.md</code>, no a una respuesta observada del sistema actual.</div>
+  </section>
+
+  <section class="section">
+    <h2>5. Pruebas realizadas</h2>
+    <p>La batería de Parte 3 se ejecutó el 11 de diciembre de 2026 a través del Gateway. El informe de esa ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales.</p>
+    <table>
+      <thead><tr><th>Área</th><th>Casos verificados</th><th>Resultado real</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Entorno</td><td>Contenedores Docker Compose y registro de servicios.</td><td>7 contenedores saludables; 5 servicios registrados en Eureka.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Disponibilidad</td><td>Ping de usuarios, clínica e inventario por Gateway.</td><td>HTTP 200 en los tres servicios.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Clínica</td><td>Listados, lecturas, altas, cambios y eliminaciones temporales de mascotas, veterinarios, citas e historias.</td><td>Respuestas esperadas 200, 201 y 204; errores previstos 400, 404 y 409.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Inventario</td><td>CRUD, validación de stock/precio y descuento.</td><td>Alta HTTP 201; validaciones HTTP 400; descuento de 5 a 3 unidades HTTP 200; stock insuficiente HTTP 409.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Integración clínica-inventario</td><td>Crear historia con medicamento y verificar fallos de medicamento o stock.</td><td>Descuento remoto confirmado; errores 404/409 no guardaron la historia.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Circuit Breaker</td><td>Detener ms-inventario, registrar historia con medicamento y medir persistencia.</td><td>HTTP 503, mensaje de fallback esperado y sin aumento de historias; inventario recuperado con ping HTTP 200.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Persistencia final</td><td>Conteos tras limpieza de datos temporales.</td><td>4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos en el entorno de Parte 3.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - inicio</td><td>Resumen y próximas citas.</td><td>4 mascotas, 4 veterinarios, 2 citas programadas de 4, 3 historias; próximas citas de Max y Luna.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - mascotas</td><td>Listar, crear, editar y eliminar registro temporal.</td><td>CRUD completado; no se envió desde la UI un caso de error 400/409.</td><td class="status partial">PARCIAL</td></tr>
+        <tr><td>Frontend - veterinarios y citas</td><td>Listar y filtrar; inspección de formulario.</td><td>Listados y filtro comprobados; altas/ediciones/eliminaciones UI parciales.</td><td class="status partial">PARCIAL</td></tr>
+        <tr><td>Frontend - historias y medicamentos</td><td>Listados, filtro, nombres reales de medicamentos y formularios.</td><td>3 historias, 6 opciones de medicamento con stock; envío de formularios no completado en UI.</td><td class="status partial">PARCIAL</td></tr>
+        <tr><td>Usuarios y login</td><td>CRUD, credenciales correctas/incorrectas, BCrypt y sesión web.</td><td>Solo ping HTTP 200; `/login` muestra “En construcción”.</td><td class="status pending">PENDIENTE</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><strong>Resultado de la batería API:</strong> 79 comprobaciones PASS y 0 FAIL. La cifra integra 64 solicitudes HTTP y 15 aserciones sobre conteos, stock, persistencia y fallback.</div>
+    <p class="small">Los conteos de medicamentos y las seis filas semilla corresponden al entorno de pruebas de la rama <code>docs/pruebas-sistema</code>. El archivo de semillas de inventario no está incluido en la rama de este documento; revisar la integración de Parte 1 antes de repetir la prueba desde esta rama.</p>
+  </section>
+
+  <section class="section">
+    <h2>6. Evidencias del sistema</h2>
+    <p>Se incorporan las capturas disponibles de la Parte 4. Las evidencias relacionadas con usuarios, inicio de sesión y hashes BCrypt se identifican como pendientes porque el módulo aún no está implementado.</p>
+    <figure><img src="../capturas/01-docker-compose-ps.png" alt="docker compose ps con siete contenedores saludables"><figcaption>Figura 1. Estado de Docker Compose: siete contenedores en estado healthy.</figcaption></figure>
+    <figure><img src="../capturas/02-eureka-servicios.png" alt="Panel de Eureka con cinco servicios"><figcaption>Figura 2. Eureka con los servicios de gateway, usuarios, clínica, inventario y frontend registrados.</figcaption></figure>
+    <figure><img src="../capturas/03-api-gateway-clinica.png" alt="Pruebas de API de clínica"><figcaption>Figura 3. Pruebas de ms-clinica a través del API Gateway.</figcaption></figure>
+    <figure><img src="../capturas/04-api-gateway-inventario.png" alt="Pruebas de API de inventario"><figcaption>Figura 4. Pruebas de ms-inventario, incluido el descuento de stock y el conflicto por stock insuficiente.</figcaption></figure>
+    <div class="placeholder"><strong>Figura 5 pendiente.</strong> Respuesta de login exitoso (200) y credenciales inválidas (401). No se genera porque el endpoint de login todavía no existe.</div>
+    <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 6. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento.</figcaption></figure>
+    <figure><img src="../capturas/07-frontend-inicio.png" alt="Pantalla de inicio"><figcaption>Figura 7. Inicio de Huellitas con indicadores y próximas citas.</figcaption></figure>
+    <figure><img src="../capturas/08-frontend-mascotas.png" alt="Pantalla de mascotas"><figcaption>Figura 8. Listado de mascotas.</figcaption></figure>
+    <figure><img src="../capturas/09-frontend-veterinarios.png" alt="Pantalla de veterinarios"><figcaption>Figura 9. Listado de veterinarios.</figcaption></figure>
+    <figure><img src="../capturas/10-frontend-citas.png" alt="Pantalla de citas"><figcaption>Figura 10. Agenda y citas.</figcaption></figure>
+    <figure><img src="../capturas/11-frontend-historias.png" alt="Pantalla de historias clínicas"><figcaption>Figura 11. Historias clínicas con nombres de medicamentos asociados.</figcaption></figure>
+    <figure><img src="../capturas/12-frontend-medicamentos.png" alt="Pantalla de medicamentos"><figcaption>Figura 12. Inventario de medicamentos.</figcaption></figure>
+    <div class="placeholder"><strong>Figura 13 pendiente.</strong> Pantalla funcional de login. Actualmente la ruta `/login` presenta el módulo en construcción.</div>
+    <div class="placeholder"><strong>Figura 14 pendiente.</strong> Consulta de usuarios que demuestre hashes BCrypt en `db_usuarios`; la tabla usuario todavía no está implementada.</div>
+  </section>
+
+  <section class="section">
+    <h2>7. Conclusiones</h2>
+    <p>Huellitas integra una interfaz web con servicios distribuidos para administrar los principales procesos de una clínica veterinaria. La separación de clínica e inventario, las bases PostgreSQL independientes, el enrutamiento con Gateway y el descubrimiento con Eureka conforman una estructura modular que puede evolucionar por servicio.</p>
+    <p>La integración de historias clínicas con inventario demuestra una operación interservicio real: el stock se descuenta al asociar un medicamento y, ante indisponibilidad de inventario, el Circuit Breaker entrega un error controlado sin persistir una historia incompleta. La batería de Parte 3 confirmó este comportamiento junto con las respuestas CRUD, validaciones y recuperación de servicios.</p>
+    <p>La cobertura funcional aún no es completa. El servicio de usuarios conserva únicamente el ping, `/login` continúa en construcción y no existen hashes BCrypt o credenciales verificables. Algunas mutaciones de formularios web se validaron parcialmente. Antes de declarar terminada la entrega deben integrarse esos componentes, el archivo de datos semilla de inventario y la propuesta inicial.</p>
+    <h3>Mejoras futuras</h3>
+    <ul>
+      <li>Completar usuarios, roles, CRUD, BCrypt y autenticación en la interfaz, sin exponer contraseñas en respuestas.</li>
+      <li>Integrar las semillas de inventario con la rama final y automatizar pruebas reproducibles por servicio.</li>
+      <li>Ampliar las pruebas funcionales de interfaz, accesibilidad y manejo de errores en todos los formularios.</li>
+      <li>Agregar autorización basada en roles, observabilidad centralizada y políticas de respaldo para PostgreSQL.</li>
+    </ul>
+    <h3>Checklist final de entrega</h3>
+    <table>
+      <thead><tr><th>#</th><th>Requisito de TAREAS.md</th><th>Estado con evidencia disponible</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Reconstrucción limpia con <code>docker compose down -v</code> y <code>up --build</code>.</td><td class="status partial">PARCIAL: pila saludable verificada; la batería no borró volúmenes ni documentó reconstrucción limpia.</td></tr>
+        <tr><td>2</td><td>Cinco servicios registrados en Eureka.</td><td class="status pass">CUMPLIDO: cinco servicios UP en la prueba.</td></tr>
+        <tr><td>3</td><td>Rutas de los tres servicios vía Gateway.</td><td class="status partial">PARCIAL: clínica e inventario probados; usuarios solo dispone de ping.</td></tr>
+        <tr><td>4</td><td>CRUD de usuarios, medicamentos, clínica e historia.</td><td class="status partial">PARCIAL: CRUD de clínica e inventario; CRUD de usuarios pendiente.</td></tr>
+        <tr><td>5</td><td>Login con contraseñas BCrypt.</td><td class="status pending">PENDIENTE: modelo, encoder, semillas y endpoint no implementados.</td></tr>
+        <tr><td>6</td><td>Descuento de stock por OpenFeign y Circuit Breaker.</td><td class="status pass">CUMPLIDO: descuento y fallback HTTP 503 verificados.</td></tr>
+        <tr><td>7</td><td>Frontend sin páginas “En construcción”.</td><td class="status pending">PENDIENTE: `/login` mantiene esa pantalla.</td></tr>
+        <tr><td>8</td><td>README con estado real y credenciales si existen.</td><td class="status pass">CUMPLIDO EN ESTE CAMBIO: estado actualizado; no se publican credenciales inexistentes.</td></tr>
+        <tr><td>9</td><td>Documento PDF y capturas en docs.</td><td class="status partial">PARCIAL: PDF y 11 capturas disponibles; faltan evidencias de login, usuarios BCrypt y la propuesta inicial.</td></tr>
+      </tbody>
+    </table>
+    <p class="footer-note">Fuente de verificación: controladores, entidades, configuración y README del repositorio; informe de pruebas de sistema de la Parte 3; capturas de la Parte 4. Estado documentado al 11 de diciembre de 2026.</p>
+  </section>
+</body>
+</html>
