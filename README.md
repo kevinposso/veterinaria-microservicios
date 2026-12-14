@@ -136,7 +136,22 @@ docker exec -it vet-postgres psql -U postgres -d db_clinica
 > PostgreSQL se publica en el puerto **5433** del equipo para no chocar con una instalación local en el 5432.
 > Se puede cambiar con la variable `POSTGRES_HOST_PORT` (ver `.env.example`).
 
-## 5. Modelo de datos (ms-clinica)
+### Credenciales de prueba
+
+La aplicación web pide iniciar sesión. `ms-usuarios` carga estos usuarios al arrancar (`data.sql`),
+con la contraseña ya cifrada con BCrypt:
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| ADMIN | `admin@vetclinica.com` | `Admin123*` |
+| RECEPCIONISTA | `recepcion@vetclinica.com` | `Recepcion123*` |
+| VETERINARIO | `laura.gomez@vetclinica.com` | `Veterinario123*` |
+
+Solo el rol **ADMIN** ve y usa la administración de usuarios (`/usuarios`).
+
+## 5. Modelo de datos
+
+### ms-clinica
 
 ```mermaid
 erDiagram
@@ -193,7 +208,34 @@ Reglas de integridad: no se puede eliminar una mascota con citas o historia clí
 con citas asignadas (la API responde **409 Conflict**).
 
 Al arrancar, `ms-clinica` carga datos de ejemplo (`data.sql`): 4 veterinarios, 4 mascotas, 4 citas y
-3 registros de historia clínica.
+3 registros de historia clínica enlazados con medicamentos de `ms-inventario`.
+
+### ms-usuarios y ms-inventario
+
+```mermaid
+erDiagram
+    USUARIO {
+        bigint id PK
+        varchar nombre
+        varchar correo UK
+        varchar contrasena "hash BCrypt"
+        varchar rol "ADMIN | RECEPCIONISTA | VETERINARIO"
+        boolean activo
+    }
+    MEDICAMENTO {
+        bigint id PK
+        varchar nombre
+        varchar descripcion
+        varchar presentacion
+        int stock "mayor o igual a 0"
+        numeric precio
+        date fecha_vencimiento
+    }
+```
+
+- `usuario` vive en `db_usuarios`. La contraseña nunca se guarda en texto plano ni se devuelve en la API.
+  Un usuario inactivo no puede iniciar sesión.
+- `medicamento` vive en `db_inventario`. Al arrancar se cargan 6 medicamentos de ejemplo.
 
 ## 6. Endpoints principales
 
@@ -225,7 +267,8 @@ curl -X POST http://localhost:8090/api/clinica/citas \
 ```
 
 Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o JSON inválido,
-**404** si el recurso no existe y **409** en conflictos de integridad. Los errores tienen siempre el mismo formato:
+**401** en credenciales inválidas (login), **404** si el recurso no existe, **409** en conflictos de integridad
+y **503** si el inventario no está disponible. Los errores tienen siempre el mismo formato:
 
 ```json
 {
@@ -243,9 +286,17 @@ Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o 
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/usuarios/ping` | Prueba de funcionamiento |
-| GET · POST | `/api/usuarios` | Listar · crear usuario *(pendiente de implementación)* |
-| GET · PUT · DELETE | `/api/usuarios/{id}` | Consultar · actualizar · eliminar *(pendiente de implementación)* |
-| POST | `/api/usuarios/login` | Inicio de sesión con BCrypt *(pendiente de implementación)* |
+| GET · POST | `/api/usuarios` | Listar · crear usuario |
+| GET · PUT · DELETE | `/api/usuarios/{id}` | Consultar · actualizar · eliminar |
+| POST | `/api/usuarios/login` | Inicio de sesión: **200** con `{id, nombre, correo, rol}` o **401** |
+
+Al actualizar, si `contrasena` llega vacía se conserva la actual. Un correo repetido responde **409**.
+
+```bash
+curl -X POST http://localhost:8090/api/usuarios/login \
+  -H "Content-Type: application/json" \
+  -d '{"correo":"admin@vetclinica.com","contrasena":"Admin123*"}'
+```
 
 ### ms-inventario — `/api/inventario`
 
@@ -254,7 +305,10 @@ Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o 
 | GET | `/api/inventario/ping` | Prueba de funcionamiento |
 | GET · POST | `/api/inventario/medicamentos` | Listar · crear medicamento |
 | GET · PUT · DELETE | `/api/inventario/medicamentos/{id}` | Consultar · actualizar · eliminar |
-| PUT | `/api/inventario/medicamentos/{id}/descontar` | Descontar stock al registrar una historia clínica |
+| PUT | `/api/inventario/medicamentos/{id}/descontar` | Descontar stock (**409** si no alcanza) |
+
+Al crear una historia clínica con `medicamentoId`, `ms-clinica` descuenta el stock por **OpenFeign**. Si
+`ms-inventario` está caído, el **Circuit Breaker** (Resilience4j) responde **503** y la historia no se guarda.
 
 ### Páginas del frontend
 
@@ -264,11 +318,10 @@ Respuestas: **200/201/204** en operaciones correctas, **400** en validaciones o 
 | `/mascotas` | Listado, registro, edición y eliminación de mascotas |
 | `/veterinarios` | Listado, registro, edición y eliminación de veterinarios |
 | `/citas` | Agenda con filtro por veterinario, registro y edición |
-| `/historias` | Consulta de historia clínica por mascota |
-| `/medicamentos` | Listado, alta y eliminación de medicamentos |
-| `/historias/nueva` | Registro de historia clínica con selección de mascota y medicamento |
-| `/medicamentos/nueva` | Formulario de alta de medicamento |
-| `/login` | Página temporal “En construcción”; autenticación pendiente de `ms-usuarios` |
+| `/historias` | Historia clínica por mascota y registro con medicamento |
+| `/medicamentos` | Inventario de medicamentos: listado, registro y eliminación |
+| `/usuarios` | Administración de usuarios (solo ADMIN) |
+| `/login` | Inicio de sesión; las demás páginas exigen sesión iniciada |
 
 ## 7. Estructura del repositorio
 
@@ -312,11 +365,9 @@ src/main/java/com/veterinaria/<servicio>/
 |---|---|---|
 | `eureka-server` | ✅ Terminado | Registro de los 5 servicios |
 | `api-gateway` | ✅ Terminado | Rutas `/api/usuarios/**`, `/api/clinica/**` y `/api/inventario/**` |
-| `ms-clinica` | ✅ Implementado | CRUD de mascotas, veterinarios, citas e historias; validaciones, manejo de errores y conexión a inventario con OpenFeign/Resilience4j |
-| `frontend-web` | ✅ Parcialmente implementado | Inicio, mascotas, veterinarios, citas, historias y medicamentos. `/login` permanece en construcción |
-| `ms-usuarios` | 🟡 Base implementada | Aplicación y `/ping`; pendientes entidad, roles, repositorio, CRUD, BCrypt, semillas y login |
-| `ms-inventario` | ✅ Implementado | CRUD de medicamentos, validaciones y descuento de stock. La semilla de medicamentos está pendiente de integrar en esta rama |
-
-No hay credenciales de prueba de usuarios que puedan documentarse en este momento: `ms-usuarios/src/main/resources/data.sql`, la entidad `Usuario` y el endpoint `/api/usuarios/login` no están implementados en esta rama. No se deben usar credenciales supuestas.
+| `ms-clinica` | ✅ Terminado | CRUD de mascotas, veterinarios, citas e historias; validaciones, manejo de errores, datos de ejemplo y conexión a inventario con OpenFeign/Resilience4j |
+| `frontend-web` | ✅ Terminado | Inicio de sesión, inicio, mascotas, veterinarios, citas, historia clínica, medicamentos y usuarios |
+| `ms-usuarios` | ✅ Terminado | CRUD de usuarios, roles, login con BCrypt, validaciones, pruebas unitarias y datos de ejemplo |
+| `ms-inventario` | ✅ Terminado | CRUD de medicamentos, descuento de stock y datos de ejemplo; `ms-clinica` lo consume con OpenFeign y Circuit Breaker |
 
 El trabajo pendiente, su reparto y el flujo de Git del equipo están en **[TAREAS.md](TAREAS.md)**.

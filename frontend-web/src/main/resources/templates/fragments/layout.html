@@ -25,8 +25,16 @@
         <a th:href="@{/citas}" th:classappend="${activo == 'citas'} ? 'activo'">Citas</a>
         <a th:href="@{/historias}" th:classappend="${activo == 'historias'} ? 'activo'">Historia clínica</a>
         <a th:href="@{/medicamentos}" th:classappend="${activo == 'medicamentos'} ? 'activo'">Medicamentos</a>
+        <a th:href="@{/usuarios}" th:classappend="${activo == 'usuarios'} ? 'activo'"
+           th:if="${session.usuario != null and session.usuario.esAdmin()}">Usuarios</a>
     </nav>
-    <a class="acceso" th:href="@{/login}" th:classappend="${activo == 'login'} ? 'activo'">Iniciar sesión</a>
+    <div class="sesion" th:if="${session.usuario != null}" th:with="usuario=${session.usuario}">
+        <p class="sesion-nombre" th:text="${usuario.nombre()}">Nombre del usuario</p>
+        <p class="sesion-rol" th:text="${usuario.rol()}">ROL</p>
+        <form method="post" th:action="@{/logout}">
+            <button type="submit" class="acceso">Cerrar sesión</button>
+        </form>
+    </div>
 </aside>
 
 <div th:fragment="alertas" class="alertas">

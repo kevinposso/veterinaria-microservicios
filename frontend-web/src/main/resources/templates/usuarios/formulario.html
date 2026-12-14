@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${usuario.id == null} ? 'Registrar usuario' : 'Editar usuario')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: menu('usuarios')}"></aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <p class="antetitulo"><a class="enlace" th:href="@{/usuarios}">Usuarios</a></p>
+                <h1 th:text="${usuario.id == null} ? 'Registrar usuario' : 'Editar ' + ${usuario.nombre}">Usuario</h1>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <form class="panel formulario" method="post" th:action="@{/usuarios/guardar}" th:object="${usuario}">
+            <input type="hidden" th:field="*{id}">
+            <div class="alerta alerta-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+            </div>
+
+            <fieldset>
+                <legend>Datos de acceso</legend>
+                <div class="campos">
+                    <div class="campo">
+                        <label for="nombre">Nombre completo *</label>
+                        <input type="text" th:field="*{nombre}" maxlength="100" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="correo">Correo electrónico *</label>
+                        <input type="email" th:field="*{correo}" maxlength="120" required th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></p>
+                    </div>
+                    <div class="campo">
+                        <label for="contrasena" th:text="${usuario.id == null} ? 'Contraseña *' : 'Nueva contraseña'">Contraseña</label>
+                        <input type="password" th:field="*{contrasena}" minlength="8" maxlength="72"
+                               autocomplete="new-password" th:required="${usuario.id == null}"
+                               th:errorclass="invalido">
+                        <p class="error-campo" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></p>
+                        <p class="ayuda-campo" th:if="${usuario.id != null}">Déjela vacía para conservar la actual.</p>
+                        <p class="ayuda-campo" th:if="${usuario.id == null}">Mínimo 8 caracteres.</p>
+                    </div>
+                    <div class="campo">
+                        <label for="rol">Rol *</label>
+                        <select th:field="*{rol}" required th:errorclass="invalido">
+                            <option value="">Seleccione un rol</option>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}">ROL</option>
+                        </select>
+                        <p class="error-campo" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></p>
+                    </div>
+                    <div class="campo campo-check">
+                        <input type="checkbox" th:field="*{activo}">
+                        <label th:for="${#ids.prev('activo')}">Usuario activo (puede iniciar sesión)</label>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="formulario-acciones">
+                <a class="boton boton-secundario" th:href="@{/usuarios}">Cancelar</a>
+                <button type="submit" class="boton boton-primario">Guardar</button>
+            </div>
+        </form>
+
+        <footer th:replace="~{fragments/layout :: pie}"></footer>
+    </main>
+</div>
+</body>
+</html>
