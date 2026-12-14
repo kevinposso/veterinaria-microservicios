@@ -115,13 +115,13 @@
       <p>Alexander Zamora Sánchez · 2559731</p>
       <p class="small">Docente: Mg(c). Juan Pablo Pinillos Reina</p>
     </div>
-    <div class="date">Tuluá, Valle del Cauca · 11 de diciembre de 2026</div>
+    <div class="date">Tuluá, Valle del Cauca · 14 de diciembre de 2026</div>
   </header>
 
   <section class="section first">
     <h2>1. Introducción y objetivos</h2>
     <p>La atención veterinaria requiere mantener en un mismo flujo la información de pacientes, responsables, profesionales, citas, historias clínicas y medicamentos. Cuando estos registros se administran de forma dispersa, aumenta el esfuerzo para consultar antecedentes, coordinar la agenda y controlar el inventario utilizado en los tratamientos.</p>
-    <p><strong>Huellitas</strong> es una aplicación web académica para apoyar la gestión diaria de una clínica veterinaria. Presenta pantallas de administración para mascotas, veterinarios, citas, historias clínicas y medicamentos. Su implementación distribuye la lógica en servicios Spring Boot, utiliza PostgreSQL para persistencia y expone las API a través de un gateway.</p>
+    <p><strong>Huellitas</strong> es una aplicación web académica para apoyar la gestión diaria de una clínica veterinaria. Presenta pantallas de administración para mascotas, veterinarios, citas, historias clínicas, medicamentos y usuarios, con inicio de sesión obligatorio. Su implementación distribuye la lógica en servicios Spring Boot, utiliza PostgreSQL para persistencia y expone las API a través de un gateway.</p>
     <h3>Objetivo general</h3>
     <p>Diseñar e implementar un sistema web modular para gestionar información clínica y operativa de una veterinaria, integrando servicios independientes y una interfaz accesible desde navegador.</p>
     <h3>Objetivos específicos</h3>
@@ -149,7 +149,7 @@
           <rect x="260" y="52" width="200" height="72" rx="12" fill="#d5efea" stroke="#53aaa0"/><text x="360" y="83" text-anchor="middle" font-size="16" font-weight="bold">frontend-web</text><text x="360" y="105" text-anchor="middle" font-size="12">Thymeleaf · :8080</text>
           <rect x="525" y="52" width="200" height="72" rx="12" fill="#c6e8e2" stroke="#53aaa0"/><text x="625" y="83" text-anchor="middle" font-size="16" font-weight="bold">API Gateway</text><text x="625" y="105" text-anchor="middle" font-size="12">Spring Cloud · :8090</text>
           <rect x="790" y="52" width="170" height="72" rx="12" fill="#f1f5ee" stroke="#8aa89f"/><text x="875" y="83" text-anchor="middle" font-size="16" font-weight="bold">Eureka</text><text x="875" y="105" text-anchor="middle" font-size="12">descubrimiento · :8761</text>
-          <rect x="100" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="210" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-usuarios</text><text x="210" y="273" text-anchor="middle" font-size="12">ping implementado · :8081</text>
+          <rect x="100" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="210" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-usuarios</text><text x="210" y="273" text-anchor="middle" font-size="12">usuarios · login · :8081</text>
           <rect x="390" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="500" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-clinica</text><text x="500" y="273" text-anchor="middle" font-size="12">REST · OpenFeign · :8082</text>
           <rect x="680" y="214" width="220" height="82" rx="12" fill="#ffffff" stroke="#53aaa0"/><text x="790" y="248" text-anchor="middle" font-size="16" font-weight="bold">ms-inventario</text><text x="790" y="273" text-anchor="middle" font-size="12">medicamentos · :8083</text>
           <rect x="100" y="426" width="220" height="66" rx="11" fill="#e9eef8" stroke="#8495bd"/><text x="210" y="454" text-anchor="middle" font-size="15" font-weight="bold">db_usuarios</text><text x="210" y="475" text-anchor="middle" font-size="11">PostgreSQL 16</text>
@@ -173,15 +173,15 @@
         </g>
       </svg>
     </div>
-    <p class="small">Figura de arquitectura elaborada a partir de los módulos, puertos y relaciones identificados en el repositorio. La base de datos de usuarios está creada en PostgreSQL, pero su modelo de dominio aún no está implementado.</p>
+    <p class="small">Figura de arquitectura elaborada a partir de los módulos, puertos y relaciones identificados en el repositorio.</p>
     <h3>Servicios y responsabilidades</h3>
     <table>
       <thead><tr><th>Componente</th><th>Puerto</th><th>Responsabilidad y estado comprobado</th></tr></thead>
       <tbody>
-        <tr><td>frontend-web</td><td>8080</td><td>Interfaz Thymeleaf para inicio, mascotas, veterinarios, citas, historias y medicamentos; login muestra una página en construcción.</td></tr>
+        <tr><td>frontend-web</td><td>8080</td><td>Interfaz Thymeleaf con inicio de sesión; inicio, mascotas, veterinarios, citas, historias, medicamentos y administración de usuarios (solo ADMIN).</td></tr>
         <tr><td>API Gateway</td><td>8090</td><td>Entrada única a las APIs y enrutamiento hacia servicios registrados en Eureka.</td></tr>
         <tr><td>Eureka Server</td><td>8761</td><td>Registro y descubrimiento; la batería observó cinco servicios <em>UP</em>.</td></tr>
-        <tr><td>ms-usuarios</td><td>8081</td><td>Aplicación base con endpoint de ping; no incluye entidades, CRUD, BCrypt ni login.</td></tr>
+        <tr><td>ms-usuarios</td><td>8081</td><td>CRUD de usuarios con roles ADMIN, RECEPCIONISTA y VETERINARIO; contraseñas cifradas con BCrypt y login.</td></tr>
         <tr><td>ms-clinica</td><td>8082</td><td>Mascotas, veterinarios, citas e historias; integración de inventario por OpenFeign.</td></tr>
         <tr><td>ms-inventario</td><td>8083</td><td>CRUD de medicamentos y descuento de stock.</td></tr>
         <tr><td>PostgreSQL</td><td>5433 / 5432</td><td>Un contenedor; tres bases separadas por servicio.</td></tr>
@@ -193,7 +193,7 @@
 
   <section class="section">
     <h2>3. Modelo de datos</h2>
-    <p>Las bases se crean en <code>database/init.sql</code>. Los esquemas de clínica e inventario se derivan de las entidades JPA con <code>ddl-auto: update</code>. Los tipos SQL indicados corresponden a los tipos Java y anotaciones JPA observados.</p>
+    <p>Las bases se crean en <code>database/init.sql</code>. Los esquemas de los tres servicios se derivan de las entidades JPA con <code>ddl-auto: update</code>; cada servicio carga sus datos de ejemplo con <code>data.sql</code> sin duplicarlos al reiniciar. Los tipos SQL indicados corresponden a los tipos Java y anotaciones JPA observados.</p>
     <h3>Base <code>db_clinica</code></h3>
     <table>
       <thead><tr><th>Tabla</th><th>Columnas y tipos principales</th><th>Relaciones y restricciones</th></tr></thead>
@@ -211,10 +211,24 @@
         <tr><td>medicamento</td><td><code>id BIGINT</code>; <code>nombre VARCHAR(100)</code>; <code>descripcion VARCHAR(255)</code>; <code>presentacion VARCHAR(60)</code>; <code>stock INTEGER</code>; <code>precio NUMERIC(10,2)</code>; <code>fecha_vencimiento DATE</code>.</td><td>Nombre, presentación, stock y precio obligatorios; stock y precio no negativos según validación de API. Descripción y vencimiento opcionales.</td></tr>
       </tbody>
     </table>
-    <p>La evidencia de pruebas en la rama <code>docs/pruebas-sistema</code> verificó seis medicamentos iniciales. En esta rama del documento no está presente <code>ms-inventario/src/main/resources/data.sql</code>; la inclusión de esos datos depende de integrar el cambio de la Parte 1.</p>
+    <p>Los datos de ejemplo incluyen seis medicamentos; las tres historias clínicas de ejemplo referencian los medicamentos 1, 2 y 3.</p>
     <h3>Base <code>db_usuarios</code></h3>
-    <p>La base se crea, pero la versión inspeccionada de <code>ms-usuarios</code> solo tiene el ping y la configuración de conexión. No hay entidad Usuario, enum Rol, repositorio, tabla confirmada, hashes BCrypt ni datos semilla. Por ello no se documentan columnas ni credenciales como si estuvieran implementadas.</p>
-    <div class="callout warning"><strong>Seguridad:</strong> el uso de BCrypt forma parte del requisito de usuarios, pero no se pudo verificar en código ni en PostgreSQL y permanece pendiente.</div>
+    <table>
+      <thead><tr><th>Tabla</th><th>Columnas y tipos principales</th><th>Restricciones</th></tr></thead>
+      <tbody>
+        <tr><td>usuario</td><td><code>id BIGINT</code>; <code>nombre VARCHAR(100)</code>; <code>correo VARCHAR(120)</code>; <code>contrasena VARCHAR(100)</code>; <code>rol VARCHAR(20)</code>; <code>activo BOOLEAN</code>.</td><td>Todos los campos obligatorios; correo único; rol persistido como enum string: ADMIN, RECEPCIONISTA o VETERINARIO. La contraseña se guarda como hash BCrypt y nunca se devuelve en las respuestas de la API.</td></tr>
+      </tbody>
+    </table>
+    <p>Usuarios de ejemplo para pruebas:</p>
+    <table>
+      <thead><tr><th>Rol</th><th>Correo</th><th>Contraseña</th></tr></thead>
+      <tbody>
+        <tr><td>ADMIN</td><td><code>admin@vetclinica.com</code></td><td><code>Admin123*</code></td></tr>
+        <tr><td>RECEPCIONISTA</td><td><code>recepcion@vetclinica.com</code></td><td><code>Recepcion123*</code></td></tr>
+        <tr><td>VETERINARIO</td><td><code>laura.gomez@vetclinica.com</code></td><td><code>Veterinario123*</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><strong>Seguridad:</strong> la Figura 14 muestra los hashes <code>$2a$10$…</code> almacenados en PostgreSQL. El login responde con el mismo mensaje para un correo inexistente y para una contraseña incorrecta, para no revelar qué correos están registrados.</div>
   </section>
 
   <section class="section">
@@ -256,16 +270,18 @@
     <table>
       <thead><tr><th>Método y ruta</th><th>Estado comprobado</th><th>Respuesta</th></tr></thead>
       <tbody>
-        <tr><td class="endpoint">GET /api/usuarios/ping</td><td>Implementado y probado.</td><td>200</td></tr>
-        <tr><td class="endpoint">GET /api/usuarios<br>GET /api/usuarios/{id}<br>POST /api/usuarios<br>PUT /api/usuarios/{id}<br>DELETE /api/usuarios/{id}<br>POST /api/usuarios/login</td><td>Pendientes; no hay controladores para estas rutas en la rama inspeccionada.</td><td>Sin resultado verificable; el 401 de credenciales inválidas aún no se puede probar.</td></tr>
+        <tr><td class="endpoint">GET /api/usuarios/ping</td><td>Disponibilidad del servicio.</td><td>200</td></tr>
+        <tr><td class="endpoint">GET /api/usuarios<br>GET /api/usuarios/{id}</td><td>Listar y consultar usuarios, sin contraseña.</td><td>200; 404 si no existe.</td></tr>
+        <tr><td class="endpoint">POST /api/usuarios</td><td>Crear usuario; la contraseña (mínimo 8 caracteres) se cifra con BCrypt.</td><td>201; 400 validación; 409 correo duplicado.</td></tr>
+        <tr><td class="endpoint">PUT /api/usuarios/{id}<br>DELETE /api/usuarios/{id}</td><td>Actualizar (si la contraseña llega vacía se conserva la actual) o eliminar usuario.</td><td>200 / 204; 400; 404; 409 correo duplicado.</td></tr>
+        <tr><td class="endpoint">POST /api/usuarios/login</td><td>Validar correo y contraseña contra el hash BCrypt.</td><td>200 con <code>{id, nombre, correo, rol}</code>; 400 validación; 401 credenciales incorrectas o usuario inactivo.</td></tr>
       </tbody>
     </table>
-    <div class="callout warning">El código 401 corresponde al requisito de login descrito en <code>TAREAS.md</code>, no a una respuesta observada del sistema actual.</div>
   </section>
 
   <section class="section">
     <h2>5. Pruebas realizadas</h2>
-    <p>La batería de Parte 3 se ejecutó el 11 de diciembre de 2026 a través del Gateway. El informe de esa ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales.</p>
+    <p>La batería de Parte 3 (<code>docs/probar-api.sh</code>) se ejecutó el 11 de diciembre de 2026 a través del Gateway y se repitió el 14 de diciembre de 2026 sobre la integración de todas las ramas, después de <code>docker compose down -v</code> y <code>up --build</code>. Cada ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales. Los casos de usuarios y login se verificaron por separado (Figuras 5, 13, 14 y 15).</p>
     <table>
       <thead><tr><th>Área</th><th>Casos verificados</th><th>Resultado real</th><th>Estado</th></tr></thead>
       <tbody>
@@ -280,21 +296,22 @@
         <tr><td>Frontend - mascotas</td><td>Listar, crear, editar y eliminar registro temporal.</td><td>CRUD completado; no se envió desde la UI un caso de error 400/409.</td><td class="status partial">PARCIAL</td></tr>
         <tr><td>Frontend - veterinarios y citas</td><td>Listar y filtrar; inspección de formulario.</td><td>Listados y filtro comprobados; altas/ediciones/eliminaciones UI parciales.</td><td class="status partial">PARCIAL</td></tr>
         <tr><td>Frontend - historias y medicamentos</td><td>Listados, filtro, nombres reales de medicamentos y formularios.</td><td>3 historias, 6 opciones de medicamento con stock; envío de formularios no completado en UI.</td><td class="status partial">PARCIAL</td></tr>
-        <tr><td>Usuarios y login</td><td>CRUD, credenciales correctas/incorrectas, BCrypt y sesión web.</td><td>Solo ping HTTP 200; `/login` muestra “En construcción”.</td><td class="status pending">PENDIENTE</td></tr>
+        <tr><td>Usuarios - API</td><td>CRUD, validaciones, correo duplicado, login correcto e incorrecto y usuario inactivo.</td><td>200, 201 y 204 esperados; 400 con detalle por campo; 404; 409 por correo repetido; 401 “Correo o contraseña incorrectos” y “El usuario está inactivo”. 16 pruebas unitarias del servicio en verde.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Usuarios - BCrypt</td><td>Consulta de la tabla usuario en PostgreSQL y de la respuesta de la API.</td><td>Hashes <code>$2a$10$…</code> en la base; la API no devuelve el campo de contraseña.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - sesión y usuarios</td><td>Acceso sin sesión, login, cierre de sesión, permisos por rol y CRUD de usuarios.</td><td>Sin sesión redirige a <code>/login</code>; credenciales incorrectas muestran el mensaje de la API; RECEPCIONISTA no accede a <code>/usuarios</code>; ADMIN crea, edita, desactiva y elimina usuarios; no puede eliminar su propio usuario.</td><td class="status pass">PASS</td></tr>
       </tbody>
     </table>
     <div class="callout"><strong>Resultado de la batería API:</strong> 79 comprobaciones PASS y 0 FAIL. La cifra integra 64 solicitudes HTTP y 15 aserciones sobre conteos, stock, persistencia y fallback.</div>
-    <p class="small">Los conteos de medicamentos y las seis filas semilla corresponden al entorno de pruebas de la rama <code>docs/pruebas-sistema</code>. El archivo de semillas de inventario no está incluido en la rama de este documento; revisar la integración de Parte 1 antes de repetir la prueba desde esta rama.</p>
   </section>
 
   <section class="section">
     <h2>6. Evidencias del sistema</h2>
-    <p>Se incorporan las capturas disponibles de la Parte 4. Las evidencias relacionadas con usuarios, inicio de sesión y hashes BCrypt se identifican como pendientes porque el módulo aún no está implementado.</p>
+    <p>Se incorporan las capturas de la Parte 4. Las pantallas del frontend se tomaron con la sesión del usuario ADMIN iniciada.</p>
     <figure><img src="../capturas/01-docker-compose-ps.png" alt="docker compose ps con siete contenedores saludables"><figcaption>Figura 1. Estado de Docker Compose: siete contenedores en estado healthy.</figcaption></figure>
     <figure><img src="../capturas/02-eureka-servicios.png" alt="Panel de Eureka con cinco servicios"><figcaption>Figura 2. Eureka con los servicios de gateway, usuarios, clínica, inventario y frontend registrados.</figcaption></figure>
     <figure><img src="../capturas/03-api-gateway-clinica.png" alt="Pruebas de API de clínica"><figcaption>Figura 3. Pruebas de ms-clinica a través del API Gateway.</figcaption></figure>
     <figure><img src="../capturas/04-api-gateway-inventario.png" alt="Pruebas de API de inventario"><figcaption>Figura 4. Pruebas de ms-inventario, incluido el descuento de stock y el conflicto por stock insuficiente.</figcaption></figure>
-    <div class="placeholder"><strong>Figura 5 pendiente.</strong> Respuesta de login exitoso (200) y credenciales inválidas (401). No se genera porque el endpoint de login todavía no existe.</div>
+    <figure><img src="../capturas/05-api-gateway-usuarios.png" alt="Pruebas de API de usuarios"><figcaption>Figura 5. Pruebas de ms-usuarios a través del API Gateway: login exitoso (200), credenciales inválidas (401), alta, duplicado, validación, consulta inexistente y eliminación.</figcaption></figure>
     <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 6. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento.</figcaption></figure>
     <figure><img src="../capturas/07-frontend-inicio.png" alt="Pantalla de inicio"><figcaption>Figura 7. Inicio de Huellitas con indicadores y próximas citas.</figcaption></figure>
     <figure><img src="../capturas/08-frontend-mascotas.png" alt="Pantalla de mascotas"><figcaption>Figura 8. Listado de mascotas.</figcaption></figure>
@@ -302,19 +319,20 @@
     <figure><img src="../capturas/10-frontend-citas.png" alt="Pantalla de citas"><figcaption>Figura 10. Agenda y citas.</figcaption></figure>
     <figure><img src="../capturas/11-frontend-historias.png" alt="Pantalla de historias clínicas"><figcaption>Figura 11. Historias clínicas con nombres de medicamentos asociados.</figcaption></figure>
     <figure><img src="../capturas/12-frontend-medicamentos.png" alt="Pantalla de medicamentos"><figcaption>Figura 12. Inventario de medicamentos.</figcaption></figure>
-    <div class="placeholder"><strong>Figura 13 pendiente.</strong> Pantalla funcional de login. Actualmente la ruta `/login` presenta el módulo en construcción.</div>
-    <div class="placeholder"><strong>Figura 14 pendiente.</strong> Consulta de usuarios que demuestre hashes BCrypt en `db_usuarios`; la tabla usuario todavía no está implementada.</div>
+    <figure><img src="../capturas/13-frontend-login.png" alt="Pantalla de inicio de sesión"><figcaption>Figura 13. Pantalla de inicio de sesión; las demás páginas exigen una sesión iniciada.</figcaption></figure>
+    <figure><img src="../capturas/14-db-usuarios-bcrypt.png" alt="Hashes BCrypt en db_usuarios"><figcaption>Figura 14. Contraseñas almacenadas como hash BCrypt en <code>db_usuarios</code> y ausentes en la respuesta de la API.</figcaption></figure>
+    <figure><img src="../capturas/15-frontend-usuarios.png" alt="Pantalla de administración de usuarios"><figcaption>Figura 15. Administración de usuarios, disponible solo para el rol ADMIN.</figcaption></figure>
   </section>
 
   <section class="section">
     <h2>7. Conclusiones</h2>
-    <p>Huellitas integra una interfaz web con servicios distribuidos para administrar los principales procesos de una clínica veterinaria. La separación de clínica e inventario, las bases PostgreSQL independientes, el enrutamiento con Gateway y el descubrimiento con Eureka conforman una estructura modular que puede evolucionar por servicio.</p>
+    <p>Huellitas integra una interfaz web con servicios distribuidos para administrar los principales procesos de una clínica veterinaria. La separación de usuarios, clínica e inventario, las bases PostgreSQL independientes, el enrutamiento con Gateway y el descubrimiento con Eureka conforman una estructura modular que puede evolucionar por servicio.</p>
     <p>La integración de historias clínicas con inventario demuestra una operación interservicio real: el stock se descuenta al asociar un medicamento y, ante indisponibilidad de inventario, el Circuit Breaker entrega un error controlado sin persistir una historia incompleta. La batería de Parte 3 confirmó este comportamiento junto con las respuestas CRUD, validaciones y recuperación de servicios.</p>
-    <p>La cobertura funcional aún no es completa. El servicio de usuarios conserva únicamente el ping, `/login` continúa en construcción y no existen hashes BCrypt o credenciales verificables. Algunas mutaciones de formularios web se validaron parcialmente. Antes de declarar terminada la entrega deben integrarse esos componentes, el archivo de datos semilla de inventario y la propuesta inicial.</p>
+    <p>El servicio de usuarios completa el sistema: guarda las contraseñas con BCrypt, valida el login sin revelar qué correos existen y el frontend exige iniciar sesión y restringe la administración de usuarios al rol ADMIN. Algunas mutaciones de formularios web de clínica se validaron de forma parcial, y la propuesta inicial aún debe agregarse a <code>docs/propuesta</code>.</p>
     <h3>Mejoras futuras</h3>
     <ul>
-      <li>Completar usuarios, roles, CRUD, BCrypt y autenticación en la interfaz, sin exponer contraseñas en respuestas.</li>
-      <li>Integrar las semillas de inventario con la rama final y automatizar pruebas reproducibles por servicio.</li>
+      <li>Proteger también la API con autenticación por token (por ejemplo, JWT validado en el Gateway); hoy el control de acceso se hace en el frontend.</li>
+      <li>Automatizar pruebas reproducibles por servicio en integración continua.</li>
       <li>Ampliar las pruebas funcionales de interfaz, accesibilidad y manejo de errores en todos los formularios.</li>
       <li>Agregar autorización basada en roles, observabilidad centralizada y políticas de respaldo para PostgreSQL.</li>
     </ul>
@@ -322,18 +340,18 @@
     <table>
       <thead><tr><th>#</th><th>Requisito de TAREAS.md</th><th>Estado con evidencia disponible</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>Reconstrucción limpia con <code>docker compose down -v</code> y <code>up --build</code>.</td><td class="status partial">PARCIAL: pila saludable verificada; la batería no borró volúmenes ni documentó reconstrucción limpia.</td></tr>
+        <tr><td>1</td><td>Reconstrucción limpia con <code>docker compose down -v</code> y <code>up --build</code>.</td><td class="status pass">CUMPLIDO: reconstrucción limpia el 14 de diciembre de 2026; siete contenedores saludables y batería 79 PASS / 0 FAIL.</td></tr>
         <tr><td>2</td><td>Cinco servicios registrados en Eureka.</td><td class="status pass">CUMPLIDO: cinco servicios UP en la prueba.</td></tr>
-        <tr><td>3</td><td>Rutas de los tres servicios vía Gateway.</td><td class="status partial">PARCIAL: clínica e inventario probados; usuarios solo dispone de ping.</td></tr>
-        <tr><td>4</td><td>CRUD de usuarios, medicamentos, clínica e historia.</td><td class="status partial">PARCIAL: CRUD de clínica e inventario; CRUD de usuarios pendiente.</td></tr>
-        <tr><td>5</td><td>Login con contraseñas BCrypt.</td><td class="status pending">PENDIENTE: modelo, encoder, semillas y endpoint no implementados.</td></tr>
+        <tr><td>3</td><td>Rutas de los tres servicios vía Gateway.</td><td class="status pass">CUMPLIDO: usuarios, clínica e inventario probados vía Gateway.</td></tr>
+        <tr><td>4</td><td>CRUD de usuarios, medicamentos, clínica e historia.</td><td class="status pass">CUMPLIDO: CRUD de usuarios, clínica e inventario.</td></tr>
+        <tr><td>5</td><td>Login con contraseñas BCrypt.</td><td class="status pass">CUMPLIDO: login 200/401 y hashes BCrypt verificados (Figuras 5 y 14).</td></tr>
         <tr><td>6</td><td>Descuento de stock por OpenFeign y Circuit Breaker.</td><td class="status pass">CUMPLIDO: descuento y fallback HTTP 503 verificados.</td></tr>
-        <tr><td>7</td><td>Frontend sin páginas “En construcción”.</td><td class="status pending">PENDIENTE: `/login` mantiene esa pantalla.</td></tr>
-        <tr><td>8</td><td>README con estado real y credenciales si existen.</td><td class="status pass">CUMPLIDO EN ESTE CAMBIO: estado actualizado; no se publican credenciales inexistentes.</td></tr>
-        <tr><td>9</td><td>Documento PDF y capturas en docs.</td><td class="status partial">PARCIAL: PDF y 11 capturas disponibles; faltan evidencias de login, usuarios BCrypt y la propuesta inicial.</td></tr>
+        <tr><td>7</td><td>Frontend sin páginas “En construcción”.</td><td class="status pass">CUMPLIDO: <code>/login</code> funcional; se eliminó la página en construcción.</td></tr>
+        <tr><td>8</td><td>README con estado real y credenciales si existen.</td><td class="status pass">CUMPLIDO: estado actualizado y credenciales de prueba de los tres roles.</td></tr>
+        <tr><td>9</td><td>Documento PDF y capturas en docs.</td><td class="status partial">PARCIAL: PDF y 15 capturas disponibles; falta la propuesta inicial en <code>docs/propuesta</code>.</td></tr>
       </tbody>
     </table>
-    <p class="footer-note">Fuente de verificación: controladores, entidades, configuración y README del repositorio; informe de pruebas de sistema de la Parte 3; capturas de la Parte 4. Estado documentado al 11 de diciembre de 2026.</p>
+    <p class="footer-note">Fuente de verificación: controladores, entidades, configuración y README del repositorio; informe de pruebas de sistema de la Parte 3; capturas de la Parte 4. Estado documentado al 14 de diciembre de 2026.</p>
   </section>
 </body>
 </html>
