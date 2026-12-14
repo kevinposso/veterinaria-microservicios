@@ -64,22 +64,23 @@ SELECT TIMESTAMP '2026-12-02 11:00:00', 'Corte de uñas y revisión general', 'C
 WHERE NOT EXISTS (SELECT 1 FROM cita WHERE fecha_hora = TIMESTAMP '2026-12-02 11:00:00' AND motivo = 'Corte de uñas y revisión general');
 
 -- ===================== HISTORIA CLINICA =====================
--- medicamento_id queda en NULL: los medicamentos viven en ms-inventario (otra base de datos)
--- y se enlazaran cuando ese servicio tenga sus datos de ejemplo.
+-- medicamento_id referencia los primeros registros de ms-inventario/data.sql.
+-- Es una referencia logica: db_clinica y db_inventario son bases independientes,
+-- por lo que no existe una FK ni una subconsulta entre ellas.
 INSERT INTO historia_clinica (fecha, diagnostico, tratamiento, medicamento_id, cantidad, mascota_id)
 SELECT DATE '2026-11-28', 'Recuperación favorable de cirugía de rodilla',
-       'Reposo relativo por dos semanas y paseos cortos', NULL, NULL,
+       'Reposo relativo por dos semanas y paseos cortos', 1, 1,
        (SELECT id FROM mascota WHERE nombre = 'Rocky' AND nombre_propietario = 'Jorge Castaño')
 WHERE NOT EXISTS (SELECT 1 FROM historia_clinica WHERE fecha = DATE '2026-11-28' AND diagnostico = 'Recuperación favorable de cirugía de rodilla');
 
 INSERT INTO historia_clinica (fecha, diagnostico, tratamiento, medicamento_id, cantidad, mascota_id)
 SELECT DATE '2026-10-05', 'Dermatitis alérgica leve',
-       'Cambio de alimento y baños con champú hipoalergénico', NULL, NULL,
+       'Cambio de alimento y baños con champú hipoalergénico', 2, 1,
        (SELECT id FROM mascota WHERE nombre = 'Luna' AND nombre_propietario = 'María Fernanda López')
 WHERE NOT EXISTS (SELECT 1 FROM historia_clinica WHERE fecha = DATE '2026-10-05' AND diagnostico = 'Dermatitis alérgica leve');
 
 INSERT INTO historia_clinica (fecha, diagnostico, tratamiento, medicamento_id, cantidad, mascota_id)
 SELECT DATE '2026-09-12', 'Parásitos intestinales',
-       'Desparasitación oral y control en tres semanas', NULL, NULL,
+       'Desparasitación oral y control en tres semanas', 3, 1,
        (SELECT id FROM mascota WHERE nombre = 'Max' AND nombre_propietario = 'Carlos Ruiz')
 WHERE NOT EXISTS (SELECT 1 FROM historia_clinica WHERE fecha = DATE '2026-09-12' AND diagnostico = 'Parásitos intestinales');
