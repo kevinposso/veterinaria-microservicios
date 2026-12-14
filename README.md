@@ -319,7 +319,7 @@ Al crear una historia clínica con `medicamentoId`, `ms-clinica` descuenta el st
 | `/veterinarios` | Listado, registro, edición y eliminación de veterinarios |
 | `/citas` | Agenda con filtro por veterinario, registro y edición |
 | `/historias` | Historia clínica por mascota y registro con medicamento |
-| `/medicamentos` | Inventario de medicamentos: listado, registro, edición y eliminación |
+| `/medicamentos` | Inventario de medicamentos: listado, registro y eliminación |
 | `/usuarios` | Administración de usuarios (solo ADMIN) |
 | `/login` | Inicio de sesión; las demás páginas exigen sesión iniciada |
 
