@@ -72,6 +72,8 @@
     .diagram svg { display: block; height: auto; width: 100%; }
     figure { margin: 10pt 0 14pt; page-break-inside: avoid; }
     figure img { display: block; height: auto; max-height: 116mm; object-fit: contain; width: 100%; }
+    figure.alta { page-break-before: always; }
+    figure.alta img { max-height: 230mm; }
     figcaption { color: #526a6b; font-size: 8.5pt; margin-top: 4pt; text-align: center; }
     .placeholder {
       align-items: center;
@@ -311,7 +313,7 @@
     <figure><img src="../capturas/02-eureka-servicios.png" alt="Panel de Eureka con cinco servicios"><figcaption>Figura 2. Eureka con los servicios de gateway, usuarios, clínica, inventario y frontend registrados.</figcaption></figure>
     <figure><img src="../capturas/03-api-gateway-clinica.png" alt="Pruebas de API de clínica"><figcaption>Figura 3. Pruebas de ms-clinica a través del API Gateway.</figcaption></figure>
     <figure><img src="../capturas/04-api-gateway-inventario.png" alt="Pruebas de API de inventario"><figcaption>Figura 4. Pruebas de ms-inventario, incluido el descuento de stock y el conflicto por stock insuficiente.</figcaption></figure>
-    <figure><img src="../capturas/05-api-gateway-usuarios.png" alt="Pruebas de API de usuarios"><figcaption>Figura 5. Pruebas de ms-usuarios a través del API Gateway: login exitoso (200), credenciales inválidas (401), alta, duplicado, validación, consulta inexistente y eliminación.</figcaption></figure>
+    <figure class="alta"><img src="../capturas/05-api-gateway-usuarios.png" alt="Pruebas de API de usuarios"><figcaption>Figura 5. Pruebas de ms-usuarios a través del API Gateway: login exitoso (200), credenciales inválidas (401), alta, duplicado, validación, consulta inexistente y eliminación.</figcaption></figure>
     <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 6. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento.</figcaption></figure>
     <figure><img src="../capturas/07-frontend-inicio.png" alt="Pantalla de inicio"><figcaption>Figura 7. Inicio de Huellitas con indicadores y próximas citas.</figcaption></figure>
     <figure><img src="../capturas/08-frontend-mascotas.png" alt="Pantalla de mascotas"><figcaption>Figura 8. Listado de mascotas.</figcaption></figure>
