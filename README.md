@@ -365,7 +365,7 @@ src/main/java/com/veterinaria/<servicio>/
 |---|---|---|
 | `eureka-server` | ✅ Terminado | Registro de los 5 servicios |
 | `api-gateway` | ✅ Terminado | Rutas `/api/usuarios/**`, `/api/clinica/**` y `/api/inventario/**` |
-| `ms-clinica` | ✅ Terminado | 4 entidades, CRUD completo, validaciones, manejo de errores y datos de ejemplo |
+| `ms-clinica` | ✅ Terminado | CRUD de mascotas, veterinarios, citas e historias; validaciones, manejo de errores, datos de ejemplo y conexión a inventario con OpenFeign/Resilience4j |
 | `frontend-web` | ✅ Terminado | Inicio de sesión, inicio, mascotas, veterinarios, citas, historia clínica, medicamentos y usuarios |
 | `ms-usuarios` | ✅ Terminado | CRUD de usuarios, roles, login con BCrypt, validaciones, pruebas unitarias y datos de ejemplo |
 | `ms-inventario` | ✅ Terminado | CRUD de medicamentos, descuento de stock y datos de ejemplo; `ms-clinica` lo consume con OpenFeign y Circuit Breaker |
