@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<main class="pagina-login">
+    <form class="panel login" method="post" th:action="@{/login}" th:object="${login}">
+        <span class="marca">
+            <img th:src="@{/img/huella.svg}" alt="" width="40" height="40">
+            <span>
+                <strong>Huellitas</strong>
+                <small>Clínica veterinaria</small>
+            </span>
+        </span>
+        <h1>Iniciar sesión</h1>
+        <p class="subtitulo">Ingrese con su correo y contraseña.</p>
+
+        <div th:replace="~{fragments/layout :: alertas}"></div>
+
+        <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" th:field="*{correo}" maxlength="120" autocomplete="username" required autofocus
+                   th:errorclass="invalido">
+            <p class="error-campo" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></p>
+        </div>
+        <div class="campo">
+            <label for="contrasena">Contraseña</label>
+            <input type="password" th:field="*{contrasena}" maxlength="72" autocomplete="current-password" required
+                   th:errorclass="invalido">
+            <p class="error-campo" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></p>
+        </div>
+
+        <button type="submit" class="boton boton-primario">Ingresar</button>
+    </form>
+</main>
+</body>
+</html>
