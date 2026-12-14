@@ -131,6 +131,26 @@ MASCOTA_JSON="{\"nombre\":\"QA Mascota $RUN_ID\",\"especie\":\"Perro\",\"raza\":
 VETERINARIO_JSON="{\"nombre\":\"QA Veterinario $RUN_ID\",\"especialidad\":\"Medicina general\",\"telefono\":\"3001234568\",\"correo\":\"qa-$RUN_ID@vetclinica.com\"}"
 MEDICAMENTO_JSON="{\"nombre\":\"QA Medicamento $RUN_ID\",\"descripcion\":\"Registro temporal de pruebas\",\"presentacion\":\"Frasco x 10 mL\",\"stock\":5,\"precio\":1000.00,\"fechaVencimiento\":\"2028-12-31\"}"
 
+# Tras "docker compose up" el gateway puede responder 503 durante cerca de un minuto,
+# mientras descubre los servicios en Eureka. Se espera a que los tres pings respondan 200.
+printf '%s\n' '=== Espera del registro de servicios en Eureka ==='
+intento=0
+listos=0
+while [ "$intento" -lt 45 ] && [ "$listos" -lt 3 ]; do
+    listos=0
+    for servicio in usuarios clinica inventario; do
+        estado=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "$API/$servicio/ping" 2>/dev/null)
+        if [ "$estado" = 200 ]; then
+            listos=$((listos + 1))
+        fi
+    done
+    intento=$((intento + 1))
+    if [ "$listos" -lt 3 ]; then
+        sleep 2
+    fi
+done
+printf 'Servicios disponibles en el gateway: %s de 3 tras %s intento(s)\n' "$listos" "$intento"
+
 printf '%s\n' '=== Disponibilidad y datos semilla ==='
 request PING_USUARIOS GET /usuarios/ping 200
 request PING_CLINICA GET /clinica/ping 200
@@ -171,6 +191,24 @@ if [ -z "$MASCOTA_SEMILLA_ID" ] || [ -z "$VETERINARIO_SEMILLA_ID" ] || [ -z "$ME
     exit 1
 fi
 
+# Justo despues de levantar el sistema, ms-clinica puede tardar cerca de un minuto en
+# descubrir a ms-inventario en Eureka y mientras tanto responde 503. Se espera a que la
+# ruta clinica -> inventario funcione con un medicamento inexistente: la respuesta 404
+# indica que el inventario ya responde y no guarda ninguna historia.
+printf '%s\n' '=== Espera de la comunicación clínica -> inventario ==='
+ESPERA_JSON="{\"fecha\":\"$FECHA_HOY\",\"diagnostico\":\"QA espera $RUN_ID\",\"tratamiento\":\"Prueba\",\"medicamentoId\":999999999,\"cantidad\":1,\"mascotaId\":$MASCOTA_SEMILLA_ID}"
+intento=0
+estado_espera=000
+while [ "$intento" -lt 45 ] && [ "$estado_espera" != 404 ]; do
+    estado_espera=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 -X POST \
+        -H "Content-Type: application/json" --data "$ESPERA_JSON" "$API/clinica/historias" 2>/dev/null || printf '000')
+    intento=$((intento + 1))
+    if [ "$estado_espera" != 404 ]; then
+        sleep 2
+    fi
+done
+printf 'Comunicación lista tras %s intento(s); último estado=%s\n' "$intento" "$estado_espera"
+
 printf '%s\n' '=== CRUD de mascotas y veterinarios ==='
 request CREAR_MASCOTA POST /clinica/mascotas 201 "$MASCOTA_JSON"
 MASCOTA_ID=$(json_id "$LAST_BODY")
@@ -180,7 +218,7 @@ request ACTUALIZAR_MASCOTA PUT "/clinica/mascotas/$MASCOTA_ID" 200 "$MASCOTA_ACT
 
 request CREAR_VETERINARIO POST /clinica/veterinarios 201 "$VETERINARIO_JSON"
 VETERINARIO_ID=$(json_id "$LAST_BODY")
-request VETERINARIO_CORREO_INVALIDO POST /clinica/veterinarios 400 "{\"nombre\":\"QA Inválido $RUN_ID\",\"especialidad\":\"General\",\"telefono\":\"3001234569\",\"correo\":\"correo-invalido\"}"
+request VETERINARIO_CORREO_INVALIDO POST /clinica/veterinarios 400 "{\"nombre\":\"QA Invalido $RUN_ID\",\"especialidad\":\"General\",\"telefono\":\"3001234569\",\"correo\":\"correo-invalido\"}"
 request VETERINARIO_CORREO_DUPLICADO POST /clinica/veterinarios 409 "{\"nombre\":\"QA Duplicado $RUN_ID\",\"especialidad\":\"General\",\"telefono\":\"3001234570\",\"correo\":\"laura.gomez@vetclinica.com\"}"
 VETERINARIO_ACTUALIZADO_JSON="{\"nombre\":\"QA Veterinario editado $RUN_ID\",\"especialidad\":\"Cirugia\",\"telefono\":\"3001234568\",\"correo\":\"qa-$RUN_ID@vetclinica.com\"}"
 request ACTUALIZAR_VETERINARIO PUT "/clinica/veterinarios/$VETERINARIO_ID" 200 "$VETERINARIO_ACTUALIZADO_JSON"
