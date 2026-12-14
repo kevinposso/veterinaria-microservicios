@@ -195,4 +195,4 @@ Dejar la propuesta inicial en `docs/propuesta/`.
 - [x] Historia clínica descuenta stock vía OpenFeign y el circuit breaker responde con fallback
 - [x] Frontend sin páginas "En construcción"
 - [x] README actualizado (estado de servicios y credenciales de prueba)
-- [ ] Documento PDF y capturas en `docs/`
+- [x] Documento PDF y capturas en `docs/`
