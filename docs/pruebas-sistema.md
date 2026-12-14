@@ -38,7 +38,7 @@ La batería se ejecutó el 2026-12-11 entre las 18:39 y las 18:40 (hora informad
 | API-18 | Clínica | POST `/api/clinica/mascotas` | Nombre obligatorio vacío | 400 | 400 | `Datos inválidos`; detalle: `El nombre es obligatorio` | PASS |
 | API-19 | Clínica | PUT `/api/clinica/mascotas/8` | Actualizar mascota temporal | 200 | 200 | Objeto JSON actualizado (`id:8`, `QA Mascota editada ...`) | PASS |
 | API-20 | Clínica | POST `/api/clinica/veterinarios` | Crear veterinario temporal | 201 | 201 | Objeto JSON creado (`id:7`, correo QA temporal) | PASS |
-| API-21 | Clínica | POST `/api/clinica/veterinarios` | Correo inválido | 400 | 400 | `El cuerpo de la petición no es un JSON válido o tiene valores con formato incorrecto...` | PASS |
+| API-21 | Clínica | POST `/api/clinica/veterinarios` | Correo inválido | 400 | 400 | `Datos inválidos`; detalle: `El correo no tiene un formato válido` (ver nota 1) | PASS |
 | API-22 | Clínica | POST `/api/clinica/veterinarios` | Correo duplicado | 409 | 409 | `Ya existe un veterinario con el correo laura.gomez@vetclinica.com` | PASS |
 | API-23 | Clínica | PUT `/api/clinica/veterinarios/7` | Actualizar veterinario temporal | 200 | 200 | Objeto JSON actualizado (`id:7`, `QA Veterinario editado ...`) | PASS |
 | API-24 | Clínica | POST `/api/clinica/citas` | Crear cita temporal | 201 | 201 | Objeto JSON (`id:7`, estado `PROGRAMADA`, mascotas y veterinario temporales) | PASS |
@@ -82,6 +82,11 @@ La batería se ejecutó el 2026-12-11 entre las 18:39 y las 18:40 (hora informad
 | API-62 | Clínica | GET `/api/clinica/citas` | Conteo final | 200 | 200 | Arreglo JSON con las 4 citas semilla | PASS |
 | API-63 | Clínica | GET `/api/clinica/historias` | Conteo final | 200 | 200 | Arreglo JSON con las 3 historias semilla | PASS |
 | API-64 | Inventario | GET `/api/inventario/medicamentos` | Conteo final | 200 | 200 | Arreglo JSON con los 6 medicamentos semilla | PASS |
+
+**Nota 1 (corrección del 2026-12-14).** En la ejecución original, API-21 devolvió 400 por un motivo distinto
+al que se quería probar: el nombre del JSON tenía una tilde (`QA Inválido`) y la petición llegó mal codificada,
+así que la API respondió "JSON no válido" en lugar de validar el correo. El script ahora envía `QA Invalido`
+y la respuesta observada es la validación del correo, que es el caso que se quería comprobar.
 
 ### Aserciones adicionales
 
@@ -132,3 +137,8 @@ sh docs/probar-api.sh
 ```
 
 El script crea datos temporales, ejecuta las solicitudes a través del Gateway, detiene y reinicia `ms-inventario` para probar el fallback y limpia los registros que creó. No elimina volúmenes.
+
+Puede ejecutarse justo después de `docker compose up`: antes de las pruebas espera (hasta unos 90 segundos)
+a que el gateway encuentre los tres servicios en Eureka y a que `ms-clinica` pueda comunicarse con
+`ms-inventario`. Sin esa espera, durante el primer minuto las peticiones responden 503 aunque los contenedores
+ya estén `healthy`. Para usar otra URL del gateway: `BASE_URL=http://localhost:8090 sh docs/probar-api.sh`.
