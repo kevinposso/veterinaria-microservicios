@@ -92,7 +92,7 @@ y la respuesta observada es la validación del correo, que es el caso que se que
 
 Además de los 64 códigos HTTP, el script comprobó con resultado PASS: conteos iniciales (4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos); descuento de stock de 5 a 3; ausencia de historias tras errores 404/409 y tras el fallback 503; mensaje del fallback; y los cinco conteos finales. Total de la ejecución: **79 PASS, 0 FAIL**.
 
-## Pruebas de frontend
+## Pruebas de frontend (11 de diciembre)
 
 | Pantalla | Flujo probado | Resultado observado | Estado |
 |---|---|---|---|
