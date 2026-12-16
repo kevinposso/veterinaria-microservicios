@@ -209,7 +209,7 @@
       <tbody>
         <tr><td>frontend-web</td><td>8080</td><td>Interfaz Thymeleaf con inicio de sesión; inicio, mascotas, veterinarios, citas, historias, medicamentos y administración de usuarios (solo ADMIN).</td></tr>
         <tr><td>API Gateway</td><td>8090</td><td>Entrada única a las APIs y enrutamiento hacia servicios registrados en Eureka.</td></tr>
-        <tr><td>Eureka Server</td><td>8761</td><td>Registro y descubrimiento; la batería observó cinco servicios <em>UP</em>.</td></tr>
+        <tr><td>Eureka Server</td><td>8761</td><td>Registro y descubrimiento; las pruebas registraron cinco servicios <em>UP</em>.</td></tr>
         <tr><td>ms-usuarios</td><td>8081</td><td>CRUD de usuarios con roles ADMIN, RECEPCIONISTA y VETERINARIO; contraseñas cifradas con BCrypt y login.</td></tr>
         <tr><td>ms-clinica</td><td>8082</td><td>Mascotas, veterinarios, citas e historias; integración de inventario por OpenFeign.</td></tr>
         <tr><td>ms-inventario</td><td>8083</td><td>CRUD de medicamentos y descuento de stock.</td></tr>
@@ -310,7 +310,7 @@
 
   <section class="section">
     <h2>6.3. Pruebas realizadas</h2>
-    <p>La batería de pruebas de API (<code>docs/probar-api.sh</code>) se ejecutó el 11 de diciembre de 2026 a través del Gateway y se repitió el 14 de diciembre de 2026 sobre la integración de todas las ramas, después de <code>docker compose down -v</code> y <code>up --build</code>. Cada ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales. Los casos de usuarios y login se verificaron por separado (Figuras 5, 13, 14 y 15).</p>
+    <p>Las pruebas de API (<code>docs/probar-api.sh</code>) se ejecutaron el 11 de diciembre de 2026 a través del Gateway y se repitieron el 14 de diciembre de 2026 sobre la integración de todas las ramas, después de <code>docker compose down -v</code> y <code>up --build</code>. Cada ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales. Los casos de usuarios y login se verificaron por separado (Figuras 5, 13, 14 y 15).</p>
     <table>
       <thead><tr><th>Área</th><th>Casos verificados</th><th>Resultado real</th><th>Estado</th></tr></thead>
       <tbody>
@@ -320,7 +320,7 @@
         <tr><td>Inventario</td><td>CRUD, validación de stock/precio y descuento.</td><td>Alta HTTP 201; validaciones HTTP 400; descuento de 5 a 3 unidades HTTP 200; stock insuficiente HTTP 409.</td><td class="status pass">PASS</td></tr>
         <tr><td>Integración clínica-inventario</td><td>Crear historia con medicamento y verificar fallos de medicamento o stock.</td><td>Descuento remoto confirmado; errores 404/409 no guardaron la historia.</td><td class="status pass">PASS</td></tr>
         <tr><td>Circuit Breaker</td><td>Detener ms-inventario, registrar historia con medicamento y medir persistencia.</td><td>HTTP 503, mensaje de fallback esperado y sin aumento de historias; inventario recuperado con ping HTTP 200.</td><td class="status pass">PASS</td></tr>
-        <tr><td>Persistencia final</td><td>Conteos tras limpieza de datos temporales.</td><td>4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos al finalizar la batería.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Persistencia final</td><td>Conteos tras limpieza de datos temporales.</td><td>4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos al finalizar las pruebas.</td><td class="status pass">PASS</td></tr>
         <tr><td>Frontend - inicio</td><td>Resumen y próximas citas.</td><td>4 mascotas, 4 veterinarios, 2 citas programadas de 4, 3 historias; próximas citas de Max y Luna.</td><td class="status pass">PASS</td></tr>
         <tr><td>Frontend - mascotas</td><td>Listar, crear, editar, eliminar y controlar una eliminación relacionada.</td><td>CRUD temporal completado; eliminar a Max devolvió el conflicto esperado y conservó el registro.</td><td class="status pass">PASS</td></tr>
         <tr><td>Frontend - veterinarios</td><td>Crear, editar, eliminar y validar correo duplicado.</td><td>CRUD temporal completado; el formulario mostró el conflicto de correo duplicado.</td><td class="status pass">PASS</td></tr>
@@ -332,7 +332,7 @@
         <tr><td>Frontend - sesión y usuarios</td><td>Acceso sin sesión, login, cierre de sesión, permisos por rol y CRUD de usuarios.</td><td>Sin sesión redirige a <code>/login</code>; credenciales incorrectas muestran el mensaje de la API; RECEPCIONISTA no accede a <code>/usuarios</code>; ADMIN crea, edita, desactiva y elimina usuarios; no puede eliminar su propio usuario.</td><td class="status pass">PASS</td></tr>
       </tbody>
     </table>
-    <div class="callout"><strong>Resultado de la batería API:</strong> 79 comprobaciones PASS y 0 FAIL. La cifra integra 64 solicitudes HTTP y 15 aserciones sobre conteos, stock, persistencia y fallback.</div>
+    <div class="callout"><strong>Resultado de las pruebas de API:</strong> 79 comprobaciones PASS y 0 FAIL. La cifra integra 64 solicitudes HTTP y 15 aserciones sobre conteos, stock, persistencia y fallback.</div>
   </section>
 
   <section class="section">
@@ -363,7 +363,7 @@
     <h3>Dificultades</h3>
     <ul>
       <li><strong>Orden de arranque de los contenedores:</strong> un microservicio que inicia antes que PostgreSQL o Eureka falla al conectarse. Se definieron <em>healthchecks</em> y <code>depends_on: condition: service_healthy</code> en <code>docker-compose.yml</code> para que cada servicio espere a que sus dependencias estén sanas.</li>
-      <li><strong>Tiempo de registro en Eureka:</strong> el gateway tarda unos segundos en reconocer un servicio recién iniciado, lo que producía errores en las primeras solicitudes de la batería de pruebas. Se ajustó el script para esperar a que los servicios aparezcan registrados antes de probar.</li>
+      <li><strong>Tiempo de registro en Eureka:</strong> el gateway tarda unos segundos en reconocer un servicio recién iniciado, lo que producía errores en las primeras solicitudes del conjunto de pruebas. Se ajustó el script para esperar a que los servicios aparezcan registrados antes de probar.</li>
       <li><strong>Codificación de caracteres:</strong> las tildes causaron problemas en el JSON enviado por el script de pruebas desde la consola, y los textos de ejemplo de inventario se habían escrito sin tildes. Se corrigieron los datos y el script.</li>
       <li><strong>Mensajes de error del login:</strong> el cliente HTTP por defecto no permitía leer el cuerpo de una respuesta 401, por lo que el usuario no veía el motivo del rechazo. Se cambió al cliente HTTP del JDK.</li>
       <li><strong>Consistencia sin llaves foráneas entre bases:</strong> <code>historia_clinica.medicamento_id</code> apunta a otra base de datos, por lo que la validación se hace consultando a inventario por API.</li>
