@@ -12,7 +12,7 @@
 
 Se levantó la pila con Docker Compose. Los 7 contenedores (`vet-postgres`, `vet-eureka`, `vet-gateway`, `vet-ms-usuarios`, `vet-ms-clinica`, `vet-ms-inventario` y `vet-frontend`) estuvieron `healthy`. Eureka registró 5 servicios `UP`: `API-GATEWAY`, `MS-USUARIOS`, `MS-CLINICA`, `MS-INVENTARIO` y `FRONTEND-WEB`.
 
-La batería se ejecutó el 2026-12-11 entre las 18:39 y las 18:40 (hora informada por los servicios). Se registraron **79 comprobaciones PASS y 0 FAIL**: 64 solicitudes HTTP y 15 aserciones de conteo, persistencia, stock y fallback. Los cuerpos de respuesta de la tabla son extractos fieles observados en esa ejecución; el script imprime las respuestas completas al repetirse.
+Las pruebas se ejecutaron el 2026-12-11 entre las 18:39 y las 18:40 (hora informada por los servicios). Se registraron **79 comprobaciones PASS y 0 FAIL**: 64 solicitudes HTTP y 15 aserciones de conteo, persistencia, stock y fallback. Los cuerpos de respuesta de la tabla son extractos fieles observados en esa ejecución; el script imprime las respuestas completas al repetirse.
 
 ## Pruebas de API vía Gateway
 
@@ -120,7 +120,7 @@ Estos casos estaban pendientes en la ejecución original del 11 de diciembre, an
 ## Verificación complementaria posterior a la integración (14 de diciembre de 2026)
 
 La pila se reconstruyó desde cero. Los siete contenedores quedaron `healthy` y los cinco servicios de
-aplicación aparecieron `UP` en Eureka. La batería de API registró 79 comprobaciones PASS y 0 FAIL.
+aplicación aparecieron `UP` en Eureka. Las pruebas de API registraron 79 comprobaciones PASS y 0 FAIL.
 
 | Pantalla o módulo | Flujo verificado | Resultado |
 |---|---|---|
