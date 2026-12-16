@@ -336,7 +336,7 @@ veterinaria-microservicios/
 ├── database/
 │   └── init.sql          Crea db_usuarios, db_clinica y db_inventario
 ├── docs/
-│   ├── propuesta/        Propuesta inicial del proyecto
+│   ├── propuesta/        Propuesta del proyecto
 │   ├── documento-final/  Documento final (PDF)
 │   └── capturas/         Capturas de pantalla de las pruebas
 ├── docker-compose.yml    Orquestación de todos los servicios

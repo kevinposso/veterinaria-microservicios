@@ -181,7 +181,7 @@ contraseñas cifradas.
 ### Documento final (`docs/documento-final/`)
 PDF con las **7 secciones que pide el enunciado**, incluyendo el diagrama de arquitectura del README,
 el modelo de datos de cada servicio, la tabla de endpoints, las pruebas realizadas y las capturas.
-Dejar la propuesta inicial en `docs/propuesta/`.
+Dejar la propuesta en `docs/propuesta/`.
 
 ---
 
@@ -195,4 +195,4 @@ Dejar la propuesta inicial en `docs/propuesta/`.
 - [x] Historia clínica descuenta stock vía OpenFeign y el circuit breaker responde con fallback
 - [x] Frontend sin páginas "En construcción"
 - [x] README actualizado (estado de servicios y credenciales de prueba)
-- [ ] Documento PDF y capturas en `docs/`
+- [x] Documento PDF y capturas en `docs/`

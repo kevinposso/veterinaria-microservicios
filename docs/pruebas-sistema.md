@@ -12,7 +12,7 @@
 
 Se levantó la pila con Docker Compose. Los 7 contenedores (`vet-postgres`, `vet-eureka`, `vet-gateway`, `vet-ms-usuarios`, `vet-ms-clinica`, `vet-ms-inventario` y `vet-frontend`) estuvieron `healthy`. Eureka registró 5 servicios `UP`: `API-GATEWAY`, `MS-USUARIOS`, `MS-CLINICA`, `MS-INVENTARIO` y `FRONTEND-WEB`.
 
-La batería se ejecutó el 2026-12-11 entre las 18:39 y las 18:40 (hora informada por los servicios). Se registraron **79 comprobaciones PASS y 0 FAIL**: 64 solicitudes HTTP y 15 aserciones de conteo, persistencia, stock y fallback. Los cuerpos de respuesta de la tabla son extractos fieles observados en esa ejecución; el script imprime las respuestas completas al repetirse.
+Las pruebas se ejecutaron el 2026-12-11 entre las 18:39 y las 18:40 (hora informada por los servicios). Se registraron **79 comprobaciones PASS y 0 FAIL**: 64 solicitudes HTTP y 15 aserciones de conteo, persistencia, stock y fallback. Los cuerpos de respuesta de la tabla son extractos fieles observados en esa ejecución; el script imprime las respuestas completas al repetirse.
 
 ## Pruebas de API vía Gateway
 
@@ -92,7 +92,7 @@ y la respuesta observada es la validación del correo, que es el caso que se que
 
 Además de los 64 códigos HTTP, el script comprobó con resultado PASS: conteos iniciales (4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos); descuento de stock de 5 a 3; ausencia de historias tras errores 404/409 y tras el fallback 503; mensaje del fallback; y los cinco conteos finales. Total de la ejecución: **79 PASS, 0 FAIL**.
 
-## Pruebas de frontend
+## Pruebas de frontend (11 de diciembre)
 
 | Pantalla | Flujo probado | Resultado observado | Estado |
 |---|---|---|---|
@@ -105,7 +105,7 @@ Además de los 64 códigos HTTP, el script comprobó con resultado PASS: conteos
 | `/medicamentos` y `/medicamentos/nueva` | Listado y formulario | Se mostraron los 6 medicamentos semilla y los campos del formulario de alta | PARCIAL: no se enviaron altas, eliminaciones ni validaciones negativas desde esta pantalla |
 | `/login` | Estado de autenticación | La pantalla indica “En construcción” y que usará usuarios de `ms-usuarios` | PENDIENTE del merge/implementación de `ms-usuarios` |
 
-## Casos pendientes de `ms-usuarios` y `/login`
+## Estado de usuarios antes de la integración (11 de diciembre)
 
 `GET /api/usuarios/ping` respondió 200, pero los flujos funcionales del módulo siguen pendientes:
 
@@ -114,7 +114,25 @@ Además de los 64 códigos HTTP, el script comprobó con resultado PASS: conteos
 - Login con contraseña incorrecta y respuesta 401.
 - Sesión, identificación de nombre/rol y cierre de sesión desde `/login`.
 
-Estos casos quedan **PENDIENTES** hasta que el módulo de usuarios y la pantalla de login estén integrados.
+Estos casos estaban pendientes en la ejecución original del 11 de diciembre, antes de integrar
+`ms-usuarios` y el login. La verificación posterior a la integración se registra a continuación.
+
+## Verificación complementaria posterior a la integración (14 de diciembre de 2026)
+
+La pila se reconstruyó desde cero. Los siete contenedores quedaron `healthy` y los cinco servicios de
+aplicación aparecieron `UP` en Eureka. Las pruebas de API registraron 79 comprobaciones PASS y 0 FAIL.
+
+| Pantalla o módulo | Flujo verificado | Resultado |
+|---|---|---|
+| Mascotas | CRUD de un registro temporal; intento de eliminar a Max, que tiene citas | El registro temporal se limpió; el intento protegido mostró HTTP 409 y conservó a Max. |
+| Veterinarios | Crear, editar y eliminar un registro temporal; enviar correo duplicado | CRUD completado y registro temporal limpiado; el formulario mostró el conflicto de correo duplicado. |
+| Citas | Enviar el motivo vacío; crear, editar estado y eliminar una cita temporal | El navegador bloqueó el campo obligatorio; el CRUD temporal terminó y la lista volvió a cuatro citas. |
+| Historias clínicas | Enviar medicamento con cantidad superior al stock; registrar una historia sin medicamento | El formulario mostró el error de stock insuficiente y no persistió ese intento. La historia de prueba se eliminó por API y se conservaron las tres historias semilla. |
+| Medicamentos | Enviar stock negativo; crear y eliminar un medicamento temporal | La validación del navegador bloqueó el stock negativo; el registro temporal se limpió y se conservaron los seis medicamentos semilla. |
+| Usuarios y sesión | Consultar usuarios, iniciar/cerrar sesión y comprobar roles | `GET /api/usuarios` devolvió 200 sin contraseña; los tres roles iniciaron sesión con 200, la contraseña incorrecta devolvió 401 y la interfaz mostró el usuario autenticado. Maven ejecutó 17 pruebas: 0 fallidas, 0 errores y 1 omitida. |
+
+Las pantallas de historias y medicamentos no ofrecen acciones de edición; se verificaron las operaciones
+disponibles en su alcance actual: registrar historias y registrar/eliminar medicamentos.
 
 ## Limpieza y estado final
 

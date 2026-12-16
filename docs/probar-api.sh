@@ -187,7 +187,7 @@ request OBTENER_MEDICAMENTO GET "/inventario/medicamentos/$MEDICAMENTO_SEMILLA_I
 request MEDICAMENTO_INEXISTENTE GET /inventario/medicamentos/999999999 404
 
 if [ -z "$MASCOTA_SEMILLA_ID" ] || [ -z "$VETERINARIO_SEMILLA_ID" ] || [ -z "$MEDICAMENTO_SEMILLA_ID" ]; then
-    printf '%s\n' '[FAIL] No se pudieron resolver los IDs de los datos semilla; se detiene la batería.'
+    printf '%s\n' '[FAIL] No se pudieron resolver los IDs de los datos semilla; se detiene el conjunto de pruebas.'
     exit 1
 fi
 

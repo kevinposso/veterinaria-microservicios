@@ -121,24 +121,52 @@
   </header>
 
   <section class="section first">
-    <h2>1. Introducción y objetivos</h2>
-    <p>La atención veterinaria requiere mantener en un mismo flujo la información de pacientes, responsables, profesionales, citas, historias clínicas y medicamentos. Cuando estos registros se administran de forma dispersa, aumenta el esfuerzo para consultar antecedentes, coordinar la agenda y controlar el inventario utilizado en los tratamientos.</p>
-    <p><strong>Huellitas</strong> es una aplicación web académica para apoyar la gestión diaria de una clínica veterinaria. Presenta pantallas de administración para mascotas, veterinarios, citas, historias clínicas, medicamentos y usuarios, con inicio de sesión obligatorio. Su implementación distribuye la lógica en servicios Spring Boot, utiliza PostgreSQL para persistencia y expone las API a través de un gateway.</p>
-    <h3>Objetivo general</h3>
-    <p>Diseñar e implementar un sistema web modular para gestionar información clínica y operativa de una veterinaria, integrando servicios independientes y una interfaz accesible desde navegador.</p>
-    <h3>Objetivos específicos</h3>
+    <h2>1. Descripción del problema</h2>
+    <p>La atención veterinaria requiere mantener en un mismo flujo la información de pacientes, responsables, profesionales, citas, historias clínicas y medicamentos. Cuando estos registros se administran de forma dispersa (cuadernos, hojas de cálculo o archivos separados), aumenta el esfuerzo para consultar antecedentes, coordinar la agenda y controlar el inventario utilizado en los tratamientos.</p>
+    <p><strong>Usuario final.</strong> El sistema está dirigido al personal de una clínica veterinaria pequeña o mediana, con tres perfiles:</p>
     <ul>
-      <li>Separar las responsabilidades de clínica, inventario y usuarios, con bases de datos independientes.</li>
-      <li>Implementar operaciones REST con validación, respuestas de error coherentes y acceso por API Gateway.</li>
-      <li>Integrar el descuento de inventario desde el registro de historias clínicas y manejar fallos del servicio remoto.</li>
-      <li>Proveer una interfaz web para consultar y administrar los procesos principales de la clínica.</li>
-      <li>Verificar los flujos principales mediante pruebas de API, revisión de persistencia y evidencias visuales.</li>
+      <li><strong>Administrador:</strong> gestiona las cuentas de usuario y sus roles.</li>
+      <li><strong>Recepcionista:</strong> registra mascotas y propietarios y agenda las citas.</li>
+      <li><strong>Veterinario:</strong> consulta su agenda y registra la historia clínica, incluidos los medicamentos aplicados.</li>
     </ul>
+    <p><strong>Necesidad que resuelve.</strong> <strong>Huellitas</strong> reúne en una aplicación web la gestión de mascotas, veterinarios, citas, historias clínicas, medicamentos y usuarios, con inicio de sesión obligatorio. Al registrar un medicamento en una historia clínica, el stock se descuenta automáticamente en el inventario.</p>
+
+    <h2 style="margin-top:18pt">2. Objetivo general</h2>
+    <p>Desarrollar una aplicación web basada en microservicios que permita gestionar la información clínica y operativa de una clínica veterinaria, con persistencia de datos en PostgreSQL mediante JPA y despliegue mediante Docker.</p>
+
+    <h2 style="margin-top:18pt">3. Objetivos específicos</h2>
+    <ul>
+      <li>Diseñar la estructura de base de datos con entidades JPA relacionadas (mascota, veterinario, cita e historia clínica), separando los datos de clínica, inventario y usuarios en bases independientes.</li>
+      <li>Implementar un API REST con operaciones CRUD, validación de datos y respuestas de error coherentes.</li>
+      <li>Integrar los microservicios con los patrones API Gateway, Service Registry (Eureka) y Circuit Breaker (Resilience4j).</li>
+      <li>Proveer una interfaz web con Thymeleaf para consultar y administrar los procesos principales de la clínica.</li>
+      <li>Contenerizar los servicios con Docker y orquestarlos con docker-compose.</li>
+    </ul>
+
+    <h2 style="margin-top:18pt">4. Justificación de la aplicación</h2>
+    <p><strong>¿Por qué se eligió esta temática?</strong> Una clínica veterinaria es un caso cercano y real cuyas entidades se relacionan de forma natural: una cita une a una mascota con un veterinario, y una historia clínica pertenece a una mascota y puede consumir medicamentos. Además, el dominio se divide con claridad en los tres servicios que pide el proyecto: clínica (dominio principal), usuarios (autenticación) e inventario (entidad secundaria).</p>
+    <p><strong>¿Qué problema real resuelve?</strong> Centraliza información que suele estar dispersa, facilita consultar los antecedentes de cada mascota, organiza la agenda por veterinario y mantiene el inventario actualizado, porque el stock se descuenta en el momento en que se registra un tratamiento.</p>
+    <p><strong>¿Quién lo usaría?</strong> El personal administrativo y médico de clínicas veterinarias pequeñas y medianas: administradores, recepcionistas y veterinarios, cada uno con su rol en el sistema.</p>
   </section>
 
   <section class="section">
-    <h2>2. Arquitectura del sistema</h2>
+    <h2>5. Patrones de microservicio utilizados</h2>
+    <table>
+      <thead><tr><th>Patrón</th><th>Implementación en Huellitas</th><th>Beneficio</th></tr></thead>
+      <tbody>
+        <tr><td>API Gateway</td><td><code>api-gateway</code> (Spring Cloud Gateway, puerto 8090) enruta <code>/api/usuarios/**</code>, <code>/api/clinica/**</code> e <code>/api/inventario/**</code> hacia cada servicio con <code>lb://nombre-servicio</code>.</td><td>Punto de entrada único: el frontend solo conoce la URL del gateway.</td></tr>
+        <tr><td>Service Registry / Discovery</td><td><code>eureka-server</code> (puerto 8761). Cada servicio se registra con su <code>spring.application.name</code>; gateway y OpenFeign resuelven las direcciones por nombre.</td><td>No hay IPs ni puertos fijos entre servicios; permite escalar instancias con balanceo de carga.</td></tr>
+        <tr><td>Circuit Breaker</td><td>Resilience4j protege la llamada OpenFeign de <code>ms-clinica</code> a <code>ms-inventario</code> (ventana de 10 llamadas, umbral de fallos del 50 %, 10 s en estado abierto). Un <code>FallbackFactory</code> responde HTTP 503.</td><td>Si inventario cae, clínica responde un error controlado y no guarda una historia incompleta.</td></tr>
+        <tr><td>DTO + Service + Repository</td><td>En cada servicio: <code>controller</code> → <code>service</code> → <code>repository</code> (Spring Data JPA), con <code>mapper</code> entre entidades y DTO. Las API nunca exponen entidades JPA.</td><td>Separa responsabilidades, evita exponer datos sensibles (por ejemplo, la contraseña) y desacopla la API del modelo de datos.</td></tr>
+        <tr><td>Base de datos por servicio</td><td><code>db_usuarios</code>, <code>db_clinica</code> y <code>db_inventario</code> en PostgreSQL; ningún servicio accede a la base de otro.</td><td>Cada servicio evoluciona su esquema de forma independiente; la consistencia entre servicios se valida por API.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>6. Arquitectura general</h2>
     <p>La solución se ejecuta en siete contenedores: PostgreSQL, Eureka, API Gateway, tres microservicios de negocio y la aplicación web. La evidencia de pruebas registró los siete contenedores saludables y cinco aplicaciones en estado <em>UP</em> en Eureka.</p>
+    <figure>
     <div class="diagram">
       <svg viewBox="0 0 1000 570" role="img" aria-label="Diagrama de arquitectura de Huellitas">
         <defs>
@@ -175,14 +203,15 @@
         </g>
       </svg>
     </div>
-    <p class="small">Figura de arquitectura elaborada a partir de los módulos, puertos y relaciones identificados en el repositorio.</p>
+    <figcaption>Figura 1. Arquitectura general del sistema.</figcaption>
+    </figure>
     <h3>Servicios y responsabilidades</h3>
     <table>
       <thead><tr><th>Componente</th><th>Puerto</th><th>Responsabilidad y estado comprobado</th></tr></thead>
       <tbody>
         <tr><td>frontend-web</td><td>8080</td><td>Interfaz Thymeleaf con inicio de sesión; inicio, mascotas, veterinarios, citas, historias, medicamentos y administración de usuarios (solo ADMIN).</td></tr>
         <tr><td>API Gateway</td><td>8090</td><td>Entrada única a las APIs y enrutamiento hacia servicios registrados en Eureka.</td></tr>
-        <tr><td>Eureka Server</td><td>8761</td><td>Registro y descubrimiento; la batería observó cinco servicios <em>UP</em>.</td></tr>
+        <tr><td>Eureka Server</td><td>8761</td><td>Registro y descubrimiento; las pruebas registraron cinco servicios <em>UP</em>.</td></tr>
         <tr><td>ms-usuarios</td><td>8081</td><td>CRUD de usuarios con roles ADMIN, RECEPCIONISTA y VETERINARIO; contraseñas cifradas con BCrypt y login.</td></tr>
         <tr><td>ms-clinica</td><td>8082</td><td>Mascotas, veterinarios, citas e historias; integración de inventario por OpenFeign.</td></tr>
         <tr><td>ms-inventario</td><td>8083</td><td>CRUD de medicamentos y descuento de stock.</td></tr>
@@ -194,7 +223,7 @@
   </section>
 
   <section class="section">
-    <h2>3. Modelo de datos</h2>
+    <h2>6.1. Modelo de datos</h2>
     <p>Las bases se crean en <code>database/init.sql</code>. Los esquemas de los tres servicios se derivan de las entidades JPA con <code>ddl-auto: update</code>; cada servicio carga sus datos de ejemplo con <code>data.sql</code> sin duplicarlos al reiniciar. Los tipos SQL indicados corresponden a los tipos Java y anotaciones JPA observados.</p>
     <h3>Base <code>db_clinica</code></h3>
     <table>
@@ -230,11 +259,11 @@
         <tr><td>VETERINARIO</td><td><code>laura.gomez@vetclinica.com</code></td><td><code>Veterinario123*</code></td></tr>
       </tbody>
     </table>
-    <div class="callout"><strong>Seguridad:</strong> la Figura 14 muestra los hashes <code>$2a$10$…</code> almacenados en PostgreSQL. El login responde con el mismo mensaje para un correo inexistente y para una contraseña incorrecta, para no revelar qué correos están registrados.</div>
+    <div class="callout"><strong>Seguridad:</strong> la Figura 15 muestra los hashes <code>$2a$10$…</code> almacenados en PostgreSQL. El login responde con el mismo mensaje para un correo inexistente y para una contraseña incorrecta, para no revelar qué correos están registrados.</div>
   </section>
 
   <section class="section">
-    <h2>4. Catálogo de endpoints</h2>
+    <h2>6.2. Catálogo de endpoints</h2>
     <p>Las rutas se invocan a través de <code>http://localhost:8090</code>. Los códigos se contrastaron con los controladores y, cuando se indica, con las pruebas del 11 de diciembre de 2026.</p>
     <h3>ms-clinica · <code>/api/clinica</code></h3>
     <table>
@@ -243,7 +272,7 @@
         <tr><td class="endpoint">GET /api/clinica/ping</td><td>Disponibilidad del servicio.</td><td>200</td></tr>
         <tr><td class="endpoint">GET /api/clinica/resumen</td><td>Totales para inicio.</td><td>200</td></tr>
         <tr><td class="endpoint">GET /api/clinica/mascotas<br>GET /api/clinica/mascotas/{id}<br>GET /api/clinica/mascotas/{id}/historia</td><td>Listar, consultar mascota y consultar su historia.</td><td>200; 404 si no existe.</td></tr>
-        <tr><td class="endpoint">POST /api/clinica/mascotas</td><td>Crear mascota.</td><td>201; 400 validación; 409 conflicto de integridad.</td></tr>
+        <tr><td class="endpoint">POST /api/clinica/mascotas</td><td>Crear mascota.</td><td>201; 400 validación.</td></tr>
         <tr><td class="endpoint">PUT /api/clinica/mascotas/{id}<br>DELETE /api/clinica/mascotas/{id}</td><td>Actualizar o eliminar mascota.</td><td>200 / 204; 400; 404; 409 si tiene relaciones.</td></tr>
         <tr><td class="endpoint">GET /api/clinica/veterinarios<br>GET /api/clinica/veterinarios/{id}<br>GET /api/clinica/veterinarios/{id}/citas</td><td>Listar, consultar y ver citas del profesional.</td><td>200; 404 si no existe.</td></tr>
         <tr><td class="endpoint">POST /api/clinica/veterinarios</td><td>Crear veterinario.</td><td>201; 400 validación; 409 correo duplicado.</td></tr>
@@ -282,8 +311,8 @@
   </section>
 
   <section class="section">
-    <h2>5. Pruebas realizadas</h2>
-    <p>La batería de Parte 3 (<code>docs/probar-api.sh</code>) se ejecutó el 11 de diciembre de 2026 a través del Gateway y se repitió el 14 de diciembre de 2026 sobre la integración de todas las ramas, después de <code>docker compose down -v</code> y <code>up --build</code>. Cada ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales. Los casos de usuarios y login se verificaron por separado (Figuras 5, 13, 14 y 15).</p>
+    <h2>6.3. Pruebas realizadas</h2>
+    <p>Las pruebas de API (<code>docs/probar-api.sh</code>) se ejecutaron el 11 de diciembre de 2026 a través del Gateway y se repitieron el 14 de diciembre de 2026 sobre la integración de todas las ramas, después de <code>docker compose down -v</code> y <code>up --build</code>. Cada ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales. Los casos de usuarios y login se verificaron por separado (Figuras 6, 14, 15 y 16).</p>
     <table>
       <thead><tr><th>Área</th><th>Casos verificados</th><th>Resultado real</th><th>Estado</th></tr></thead>
       <tbody>
@@ -293,67 +322,92 @@
         <tr><td>Inventario</td><td>CRUD, validación de stock/precio y descuento.</td><td>Alta HTTP 201; validaciones HTTP 400; descuento de 5 a 3 unidades HTTP 200; stock insuficiente HTTP 409.</td><td class="status pass">PASS</td></tr>
         <tr><td>Integración clínica-inventario</td><td>Crear historia con medicamento y verificar fallos de medicamento o stock.</td><td>Descuento remoto confirmado; errores 404/409 no guardaron la historia.</td><td class="status pass">PASS</td></tr>
         <tr><td>Circuit Breaker</td><td>Detener ms-inventario, registrar historia con medicamento y medir persistencia.</td><td>HTTP 503, mensaje de fallback esperado y sin aumento de historias; inventario recuperado con ping HTTP 200.</td><td class="status pass">PASS</td></tr>
-        <tr><td>Persistencia final</td><td>Conteos tras limpieza de datos temporales.</td><td>4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos en el entorno de Parte 3.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Persistencia final</td><td>Conteos tras limpieza de datos temporales.</td><td>4 mascotas, 4 veterinarios, 4 citas, 3 historias y 6 medicamentos al finalizar las pruebas.</td><td class="status pass">PASS</td></tr>
         <tr><td>Frontend - inicio</td><td>Resumen y próximas citas.</td><td>4 mascotas, 4 veterinarios, 2 citas programadas de 4, 3 historias; próximas citas de Max y Luna.</td><td class="status pass">PASS</td></tr>
-        <tr><td>Frontend - mascotas</td><td>Listar, crear, editar y eliminar registro temporal.</td><td>CRUD completado; no se envió desde la UI un caso de error 400/409.</td><td class="status partial">PARCIAL</td></tr>
-        <tr><td>Frontend - veterinarios y citas</td><td>Listar y filtrar; inspección de formulario.</td><td>Listados y filtro comprobados; altas/ediciones/eliminaciones UI parciales.</td><td class="status partial">PARCIAL</td></tr>
-        <tr><td>Frontend - historias y medicamentos</td><td>Listados, filtro, nombres reales de medicamentos y formularios.</td><td>3 historias, 6 opciones de medicamento con stock; envío de formularios no completado en UI.</td><td class="status partial">PARCIAL</td></tr>
-        <tr><td>Usuarios - API</td><td>CRUD, validaciones, correo duplicado, login correcto e incorrecto y usuario inactivo.</td><td>200, 201 y 204 esperados; 400 con detalle por campo; 404; 409 por correo repetido; 401 “Correo o contraseña incorrectos” y “El usuario está inactivo”. 16 pruebas unitarias del servicio en verde.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - mascotas</td><td>Listar, crear, editar, eliminar y controlar una eliminación relacionada.</td><td>CRUD temporal completado; eliminar a Max devolvió el conflicto esperado y conservó el registro.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - veterinarios</td><td>Crear, editar, eliminar y validar correo duplicado.</td><td>CRUD temporal completado; el formulario mostró el conflicto de correo duplicado.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - citas</td><td>Validar motivo obligatorio, crear, editar estado y eliminar.</td><td>El navegador bloqueó el motivo vacío; CRUD temporal completado y lista restablecida a cuatro citas.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - historias</td><td>Registrar historia sin medicamento y manejar stock insuficiente.</td><td>El formulario mostró el error 409 por stock; no guardó el intento. La historia sin medicamento se limpió por API.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Frontend - medicamentos</td><td>Validar stock negativo, registrar y eliminar medicamento.</td><td>La validación del navegador bloqueó stock negativo; registro temporal limpiado y seis semillas preservadas.</td><td class="status pass">PASS</td></tr>
+        <tr><td>Usuarios - API</td><td>CRUD, validaciones, correo duplicado, login correcto e incorrecto y usuario inactivo.</td><td>200, 201 y 204 esperados; 400 con detalle por campo; 404; 409 por correo repetido; 401 “Correo o contraseña incorrectos” y “El usuario está inactivo”. Maven: 17 pruebas, 0 fallidas, 0 errores y 1 omitida.</td><td class="status pass">PASS</td></tr>
         <tr><td>Usuarios - BCrypt</td><td>Consulta de la tabla usuario en PostgreSQL y de la respuesta de la API.</td><td>Hashes <code>$2a$10$…</code> en la base; la API no devuelve el campo de contraseña.</td><td class="status pass">PASS</td></tr>
         <tr><td>Frontend - sesión y usuarios</td><td>Acceso sin sesión, login, cierre de sesión, permisos por rol y CRUD de usuarios.</td><td>Sin sesión redirige a <code>/login</code>; credenciales incorrectas muestran el mensaje de la API; RECEPCIONISTA no accede a <code>/usuarios</code>; ADMIN crea, edita, desactiva y elimina usuarios; no puede eliminar su propio usuario.</td><td class="status pass">PASS</td></tr>
       </tbody>
     </table>
-    <div class="callout"><strong>Resultado de la batería API:</strong> 79 comprobaciones PASS y 0 FAIL. La cifra integra 64 solicitudes HTTP y 15 aserciones sobre conteos, stock, persistencia y fallback.</div>
+    <div class="callout"><strong>Resultado de las pruebas de API:</strong> 79 comprobaciones PASS y 0 FAIL. La cifra integra 64 solicitudes HTTP y 15 aserciones sobre conteos, stock, persistencia y fallback.</div>
   </section>
 
   <section class="section">
-    <h2>6. Evidencias del sistema</h2>
-    <p>Se incorporan las capturas de la Parte 4. Las pantallas del frontend se tomaron con la sesión del usuario ADMIN iniciada.</p>
-    <figure><img src="../capturas/01-docker-compose-ps.png" alt="docker compose ps con siete contenedores saludables"><figcaption>Figura 1. Estado de Docker Compose: siete contenedores en estado healthy.</figcaption></figure>
-    <figure><img src="../capturas/02-eureka-servicios.png" alt="Panel de Eureka con cinco servicios"><figcaption>Figura 2. Eureka con los servicios de gateway, usuarios, clínica, inventario y frontend registrados.</figcaption></figure>
-    <figure><img src="../capturas/03-api-gateway-clinica.png" alt="Pruebas de API de clínica"><figcaption>Figura 3. Pruebas de ms-clinica a través del API Gateway.</figcaption></figure>
-    <figure><img src="../capturas/04-api-gateway-inventario.png" alt="Pruebas de API de inventario"><figcaption>Figura 4. Pruebas de ms-inventario, incluido el descuento de stock y el conflicto por stock insuficiente.</figcaption></figure>
-    <figure class="alta"><img src="../capturas/05-api-gateway-usuarios.png" alt="Pruebas de API de usuarios"><figcaption>Figura 5. Pruebas de ms-usuarios a través del API Gateway: login exitoso (200), credenciales inválidas (401), alta, duplicado, validación, consulta inexistente y eliminación.</figcaption></figure>
-    <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 6. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento.</figcaption></figure>
-    <figure><img src="../capturas/07-frontend-inicio.png" alt="Pantalla de inicio"><figcaption>Figura 7. Inicio de Huellitas con indicadores y próximas citas.</figcaption></figure>
-    <figure><img src="../capturas/08-frontend-mascotas.png" alt="Pantalla de mascotas"><figcaption>Figura 8. Listado de mascotas.</figcaption></figure>
-    <figure><img src="../capturas/09-frontend-veterinarios.png" alt="Pantalla de veterinarios"><figcaption>Figura 9. Listado de veterinarios.</figcaption></figure>
-    <figure><img src="../capturas/10-frontend-citas.png" alt="Pantalla de citas"><figcaption>Figura 10. Agenda y citas.</figcaption></figure>
-    <figure><img src="../capturas/11-frontend-historias.png" alt="Pantalla de historias clínicas"><figcaption>Figura 11. Historias clínicas con nombres de medicamentos asociados.</figcaption></figure>
-    <figure><img src="../capturas/12-frontend-medicamentos.png" alt="Pantalla de medicamentos"><figcaption>Figura 12. Inventario de medicamentos.</figcaption></figure>
-    <figure><img src="../capturas/13-frontend-login.png" alt="Pantalla de inicio de sesión"><figcaption>Figura 13. Pantalla de inicio de sesión; las demás páginas exigen una sesión iniciada.</figcaption></figure>
-    <figure><img src="../capturas/14-db-usuarios-bcrypt.png" alt="Hashes BCrypt en db_usuarios"><figcaption>Figura 14. Contraseñas almacenadas como hash BCrypt en <code>db_usuarios</code> y ausentes en la respuesta de la API.</figcaption></figure>
-    <figure><img src="../capturas/15-frontend-usuarios.png" alt="Pantalla de administración de usuarios"><figcaption>Figura 15. Administración de usuarios, disponible solo para el rol ADMIN.</figcaption></figure>
+    <h2>6.4. Evidencias del sistema</h2>
+    <p>Se incorporan las capturas del sistema en funcionamiento. Las pantallas del frontend se tomaron con la sesión del usuario ADMIN iniciada.</p>
+    <figure><img src="../capturas/01-docker-compose-ps.png" alt="docker compose ps con siete contenedores saludables"><figcaption>Figura 2. Estado de Docker Compose: siete contenedores en estado healthy.</figcaption></figure>
+    <figure><img src="../capturas/02-eureka-servicios.png" alt="Panel de Eureka con cinco servicios"><figcaption>Figura 3. Eureka con los servicios de gateway, usuarios, clínica, inventario y frontend registrados.</figcaption></figure>
+    <figure><img src="../capturas/03-api-gateway-clinica.png" alt="Pruebas de API de clínica"><figcaption>Figura 4. Pruebas de ms-clinica a través del API Gateway.</figcaption></figure>
+    <figure><img src="../capturas/04-api-gateway-inventario.png" alt="Pruebas de API de inventario"><figcaption>Figura 5. Pruebas de ms-inventario, incluido el descuento de stock y el conflicto por stock insuficiente.</figcaption></figure>
+    <figure class="alta"><img src="../capturas/05-api-gateway-usuarios.png" alt="Pruebas de API de usuarios"><figcaption>Figura 6. Pruebas de ms-usuarios a través del API Gateway: login exitoso (200), credenciales inválidas (401), alta, duplicado, validación, consulta inexistente y eliminación.</figcaption></figure>
+    <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 7. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento mediante <code>POST /api/clinica/historias</code>.</figcaption></figure>
+    <figure><img src="../capturas/07-frontend-inicio.png" alt="Pantalla de inicio"><figcaption>Figura 8. Inicio de Huellitas con indicadores y próximas citas.</figcaption></figure>
+    <figure><img src="../capturas/08-frontend-mascotas.png" alt="Pantalla de mascotas"><figcaption>Figura 9. Listado de mascotas.</figcaption></figure>
+    <figure><img src="../capturas/09-frontend-veterinarios.png" alt="Pantalla de veterinarios"><figcaption>Figura 10. Listado de veterinarios.</figcaption></figure>
+    <figure><img src="../capturas/10-frontend-citas.png" alt="Pantalla de citas"><figcaption>Figura 11. Agenda y citas.</figcaption></figure>
+    <figure><img src="../capturas/11-frontend-historias.png" alt="Pantalla de historias clínicas"><figcaption>Figura 12. Historias clínicas con nombres de medicamentos asociados.</figcaption></figure>
+    <figure><img src="../capturas/12-frontend-medicamentos.png" alt="Pantalla de medicamentos"><figcaption>Figura 13. Inventario de medicamentos.</figcaption></figure>
+    <figure><img src="../capturas/13-frontend-login.png" alt="Pantalla de inicio de sesión"><figcaption>Figura 14. Pantalla de inicio de sesión; las demás páginas exigen una sesión iniciada.</figcaption></figure>
+    <figure><img src="../capturas/14-db-usuarios-bcrypt.png" alt="Hashes BCrypt en db_usuarios"><figcaption>Figura 15. Contraseñas almacenadas como hash BCrypt en <code>db_usuarios</code> y ausentes en la respuesta de la API.</figcaption></figure>
+    <figure><img src="../capturas/15-frontend-usuarios.png" alt="Pantalla de administración de usuarios"><figcaption>Figura 16. Administración de usuarios, disponible solo para el rol ADMIN.</figcaption></figure>
   </section>
 
   <section class="section">
-    <h2>7. Conclusiones</h2>
+    <h2>7. Conclusiones finales del proyecto</h2>
     <p>Huellitas integra una interfaz web con servicios distribuidos para administrar los principales procesos de una clínica veterinaria. La separación de usuarios, clínica e inventario, las bases PostgreSQL independientes, el enrutamiento con Gateway y el descubrimiento con Eureka conforman una estructura modular que puede evolucionar por servicio.</p>
-    <p>La integración de historias clínicas con inventario demuestra una operación interservicio real: el stock se descuenta al asociar un medicamento y, ante indisponibilidad de inventario, el Circuit Breaker entrega un error controlado sin persistir una historia incompleta. La batería de Parte 3 confirmó este comportamiento junto con las respuestas CRUD, validaciones y recuperación de servicios.</p>
-    <p>El servicio de usuarios completa el sistema: guarda las contraseñas con BCrypt, valida el login sin revelar qué correos existen y el frontend exige iniciar sesión y restringe la administración de usuarios al rol ADMIN. Algunas mutaciones de formularios web de clínica se validaron de forma parcial, y la propuesta inicial aún debe agregarse a <code>docs/propuesta</code>.</p>
-    <h3>Mejoras futuras</h3>
+    <p>La integración de historias clínicas con inventario demuestra una operación interservicio real: el stock se descuenta al asociar un medicamento y, ante indisponibilidad de inventario, el Circuit Breaker entrega un error controlado sin persistir una historia incompleta. El servicio de usuarios completa el sistema: guarda las contraseñas con BCrypt, valida el login sin revelar qué correos existen, y el frontend exige iniciar sesión y restringe la administración de usuarios al rol ADMIN.</p>
+
+    <h3>Dificultades</h3>
+    <ul>
+      <li><strong>Orden de arranque de los contenedores:</strong> un microservicio que inicia antes que PostgreSQL o Eureka falla al conectarse. Se definieron <em>healthchecks</em> y <code>depends_on: condition: service_healthy</code> en <code>docker-compose.yml</code> para que cada servicio espere a que sus dependencias estén sanas.</li>
+      <li><strong>Tiempo de registro en Eureka:</strong> el gateway tarda unos segundos en reconocer un servicio recién iniciado, lo que producía errores en las primeras solicitudes del conjunto de pruebas. Se ajustó el script para esperar a que los servicios aparezcan registrados antes de probar.</li>
+      <li><strong>Codificación de caracteres:</strong> las tildes causaron problemas en el JSON enviado por el script de pruebas desde la consola, y los textos de ejemplo de inventario se habían escrito sin tildes. Se corrigieron los datos y el script.</li>
+      <li><strong>Mensajes de error del login:</strong> el cliente HTTP por defecto no permitía leer el cuerpo de una respuesta 401, por lo que el usuario no veía el motivo del rechazo. Se cambió al cliente HTTP del JDK.</li>
+      <li><strong>Consistencia sin llaves foráneas entre bases:</strong> <code>historia_clinica.medicamento_id</code> apunta a otra base de datos, por lo que la validación se hace consultando a inventario por API.</li>
+      <li><strong>Cambio respecto a la propuesta:</strong> En la propuesta se planteó guardar la historia clínica aunque inventario no respondiera; durante la implementación decidimos rechazarla con un 503 controlado para no registrar tratamientos sin descontar el stock y evitar inconsistencias.</li>
+      <li><strong>Integración del trabajo en equipo:</strong> unir las ramas de cada integrante exigió acordar contratos de API y resolver conflictos mediante Pull Requests.</li>
+    </ul>
+
+    <h3>Aprendizajes</h3>
+    <ul>
+      <li>Diseñar entidades y relaciones JPA (<code>@ManyToOne</code>, carga diferida y <code>@EntityGraph</code>) y separar las capas con DTO, servicios y repositorios.</li>
+      <li>Comunicar microservicios con OpenFeign y descubrimiento por nombre, y protegerlos con un Circuit Breaker ante fallos.</li>
+      <li>Centralizar el acceso con un API Gateway y manejar errores con un formato uniforme en todos los servicios.</li>
+      <li>Almacenar contraseñas de forma segura con BCrypt.</li>
+      <li>Contenerizar aplicaciones con Dockerfiles multi-etapa y orquestarlas con docker-compose.</li>
+      <li>Trabajar en equipo con Git y GitHub usando ramas, commits descriptivos y revisión de Pull Requests.</li>
+    </ul>
+
+    <h3>Recomendaciones</h3>
     <ul>
       <li>Proteger también la API con autenticación por token (por ejemplo, JWT validado en el Gateway); hoy el control de acceso se hace en el frontend.</li>
+      <li>Aplicar el patrón Saga o mensajería asíncrona (por ejemplo, RabbitMQ) para compensar el stock si falla el registro de una historia después del descuento.</li>
       <li>Automatizar pruebas reproducibles por servicio en integración continua.</li>
       <li>Ampliar las pruebas funcionales de interfaz, accesibilidad y manejo de errores en todos los formularios.</li>
-      <li>Agregar autorización basada en roles, observabilidad centralizada y políticas de respaldo para PostgreSQL.</li>
+      <li>Agregar observabilidad centralizada y políticas de respaldo para PostgreSQL.</li>
     </ul>
-    <h3>Checklist final de entrega</h3>
+
+    <h3>Cumplimiento de los requisitos del proyecto</h3>
     <table>
-      <thead><tr><th>#</th><th>Requisito de TAREAS.md</th><th>Estado con evidencia disponible</th></tr></thead>
+      <thead><tr><th>#</th><th>Requisito del enunciado</th><th>Cumplimiento en Huellitas</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>Reconstrucción limpia con <code>docker compose down -v</code> y <code>up --build</code>.</td><td class="status pass">CUMPLIDO: reconstrucción limpia el 14 de diciembre de 2026; siete contenedores saludables y batería 79 PASS / 0 FAIL.</td></tr>
-        <tr><td>2</td><td>Cinco servicios registrados en Eureka.</td><td class="status pass">CUMPLIDO: cinco servicios UP en la prueba.</td></tr>
-        <tr><td>3</td><td>Rutas de los tres servicios vía Gateway.</td><td class="status pass">CUMPLIDO: usuarios, clínica e inventario probados vía Gateway.</td></tr>
-        <tr><td>4</td><td>CRUD de usuarios, medicamentos, clínica e historia.</td><td class="status pass">CUMPLIDO: CRUD de usuarios, clínica e inventario.</td></tr>
-        <tr><td>5</td><td>Login con contraseñas BCrypt.</td><td class="status pass">CUMPLIDO: login 200/401 y hashes BCrypt verificados (Figuras 5 y 14).</td></tr>
-        <tr><td>6</td><td>Descuento de stock por OpenFeign y Circuit Breaker.</td><td class="status pass">CUMPLIDO: descuento y fallback HTTP 503 verificados.</td></tr>
-        <tr><td>7</td><td>Frontend sin páginas “En construcción”.</td><td class="status pass">CUMPLIDO: <code>/login</code> funcional; se eliminó la página en construcción.</td></tr>
-        <tr><td>8</td><td>README con estado real y credenciales si existen.</td><td class="status pass">CUMPLIDO: estado actualizado y credenciales de prueba de los tres roles.</td></tr>
-        <tr><td>9</td><td>Documento PDF y capturas en docs.</td><td class="status partial">PARCIAL: PDF y 15 capturas disponibles; falta la propuesta inicial en <code>docs/propuesta</code>.</td></tr>
+        <tr><td>1</td><td>Arquitectura de microservicios con API Gateway; Service Discovery opcional.</td><td class="status pass">CUMPLIDO: tres microservicios de negocio, Spring Cloud Gateway y Eureka (Figura 3).</td></tr>
+        <tr><td>2</td><td>Patrón DTO + Services + Repository.</td><td class="status pass">CUMPLIDO: en los tres microservicios; las API no exponen entidades JPA.</td></tr>
+        <tr><td>3</td><td>Mínimo tres microservicios en contenedores separados: dominio, usuarios/autenticación y entidad secundaria.</td><td class="status pass">CUMPLIDO: <code>ms-clinica</code>, <code>ms-usuarios</code> y <code>ms-inventario</code>, cada uno en su contenedor.</td></tr>
+        <tr><td>4</td><td>Mínimo 4 tablas, dos con llaves foráneas (C con FK a A y B; D con FK a A o B).</td><td class="status pass">CUMPLIDO: <code>mascota</code> (A), <code>veterinario</code> (B), <code>cita</code> (FK a mascota y veterinario) e <code>historia_clinica</code> (FK a mascota).</td></tr>
+        <tr><td>5</td><td>API REST funcional con CRUD completo en al menos 3 de 4 entidades.</td><td class="status pass">CUMPLIDO: CRUD de mascotas, veterinarios, citas, historias, medicamentos y usuarios.</td></tr>
+        <tr><td>6</td><td>Front-end con listado, formulario de registro y menú de navegación.</td><td class="status pass">CUMPLIDO: Thymeleaf con menú lateral, listados y formularios (Figuras 8 a 16).</td></tr>
+        <tr><td>7</td><td>Dockerfile por microservicio y docker-compose que ejecute todo el sistema.</td><td class="status pass">CUMPLIDO: siete contenedores saludables con <code>docker compose up --build</code> (Figura 2).</td></tr>
+        <tr><td>8</td><td>Script .sql o <code>data.sql</code> con datos iniciales.</td><td class="status pass">CUMPLIDO: <code>database/init.sql</code> y <code>data.sql</code> en cada microservicio.</td></tr>
+        <tr><td>9</td><td>Repositorio en GitHub, documento PDF y capturas del sistema funcionando.</td><td class="status pass">CUMPLIDO: repositorio en GitHub, este documento, la propuesta en <code>docs/propuesta</code> y 15 capturas en <code>docs/capturas</code>.</td></tr>
       </tbody>
     </table>
-    <p class="footer-note">Fuente de verificación: controladores, entidades, configuración y README del repositorio; informe de pruebas de sistema de la Parte 3; capturas de la Parte 4. Estado documentado al 14 de diciembre de 2026.</p>
+    <p class="footer-note">Fuente de verificación: controladores, entidades, configuración y README del repositorio; informe de pruebas del sistema (<code>docs/pruebas-sistema.md</code>) y capturas en <code>docs/capturas</code>. Estado documentado al 14 de diciembre de 2026.</p>
   </section>
 </body>
 </html>
