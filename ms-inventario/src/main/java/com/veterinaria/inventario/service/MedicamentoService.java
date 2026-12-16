@@ -54,7 +54,8 @@ public class MedicamentoService {
 
     @Transactional
     public MedicamentoResponse descontarStock(Long id, Integer cantidad) {
-        Medicamento medicamento = buscar(id);
+        Medicamento medicamento = medicamentoRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Medicamento", id));
         if (cantidad > medicamento.getStock()) {
             throw new ConflictoException("No hay stock suficiente de '" + medicamento.getNombre()
                     + "': disponible " + medicamento.getStock() + ", solicitado " + cantidad);

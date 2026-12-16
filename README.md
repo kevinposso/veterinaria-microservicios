@@ -79,6 +79,7 @@ Principios del diseño:
 - **Comunicación por el gateway:** el frontend solo conoce la URL del gateway (variable `GATEWAY_URL`).
 - **Configuración externa:** URLs, usuarios y contraseñas llegan por variables de entorno; nada queda escrito en el código.
 - **Patrón DTO + Service + Repository:** las APIs reciben y devuelven DTOs, nunca entidades JPA.
+- **Alcance de seguridad:** la sesión protege las páginas del frontend, pero las APIs REST no tienen autenticación. La configuración actual es para desarrollo académico local; no se debe exponer a Internet.
 
 ## 3. Cómo ejecutar
 
