@@ -355,6 +355,8 @@
     <figure><img src="../capturas/13-frontend-login.png" alt="Pantalla de inicio de sesión"><figcaption>Figura 14. Pantalla de inicio de sesión; las demás páginas exigen una sesión iniciada.</figcaption></figure>
     <figure><img src="../capturas/14-db-usuarios-bcrypt.png" alt="Hashes BCrypt en db_usuarios"><figcaption>Figura 15. Contraseñas almacenadas como hash BCrypt en <code>db_usuarios</code> y ausentes en la respuesta de la API.</figcaption></figure>
     <figure><img src="../capturas/15-frontend-usuarios.png" alt="Pantalla de administración de usuarios"><figcaption>Figura 16. Administración de usuarios, disponible solo para el rol ADMIN.</figcaption></figure>
+    <figure><img src="../capturas/16-form-mascota.png" alt="Formulario Registrar mascota con datos de ejemplo"><figcaption>Figura 17. Formulario de registro de mascota con datos de ejemplo, antes de guardar.</figcaption></figure>
+    <figure><img src="../capturas/17-form-cita.png" alt="Formulario Agendar cita con mascota y veterinario seleccionados"><figcaption>Figura 18. Formulario para agendar una cita con la mascota y el veterinario seleccionados.</figcaption></figure>
   </section>
 
   <section class="section">
@@ -401,10 +403,10 @@
         <tr><td>3</td><td>Mínimo tres microservicios en contenedores separados: dominio, usuarios/autenticación y entidad secundaria.</td><td class="status pass">CUMPLIDO: <code>ms-clinica</code>, <code>ms-usuarios</code> y <code>ms-inventario</code>, cada uno en su contenedor.</td></tr>
         <tr><td>4</td><td>Mínimo 4 tablas, dos con llaves foráneas (C con FK a A y B; D con FK a A o B).</td><td class="status pass">CUMPLIDO: <code>mascota</code> (A), <code>veterinario</code> (B), <code>cita</code> (FK a mascota y veterinario) e <code>historia_clinica</code> (FK a mascota).</td></tr>
         <tr><td>5</td><td>API REST funcional con CRUD completo en al menos 3 de 4 entidades.</td><td class="status pass">CUMPLIDO: CRUD de mascotas, veterinarios, citas, historias, medicamentos y usuarios.</td></tr>
-        <tr><td>6</td><td>Front-end con listado, formulario de registro y menú de navegación.</td><td class="status pass">CUMPLIDO: Thymeleaf con menú lateral, listados y formularios (Figuras 8 a 16).</td></tr>
+        <tr><td>6</td><td>Front-end con listado, formulario de registro y menú de navegación.</td><td class="status pass">CUMPLIDO: Thymeleaf con menú lateral y listados (Figuras 8 a 16) y formularios de registro (Figuras 17 y 18).</td></tr>
         <tr><td>7</td><td>Dockerfile por microservicio y docker-compose que ejecute todo el sistema.</td><td class="status pass">CUMPLIDO: siete contenedores saludables con <code>docker compose up --build</code> (Figura 2).</td></tr>
         <tr><td>8</td><td>Script .sql o <code>data.sql</code> con datos iniciales.</td><td class="status pass">CUMPLIDO: <code>database/init.sql</code> y <code>data.sql</code> en cada microservicio.</td></tr>
-        <tr><td>9</td><td>Repositorio en GitHub, documento PDF y capturas del sistema funcionando.</td><td class="status pass">CUMPLIDO: repositorio en GitHub, este documento, la propuesta en <code>docs/propuesta</code> y 15 capturas en <code>docs/capturas</code>.</td></tr>
+        <tr><td>9</td><td>Repositorio en GitHub, documento PDF y capturas del sistema funcionando.</td><td class="status pass">CUMPLIDO: repositorio en GitHub, este documento, la propuesta en <code>docs/propuesta</code> y 17 capturas en <code>docs/capturas</code>.</td></tr>
       </tbody>
     </table>
     <p class="footer-note">Fuente de verificación: controladores, entidades, configuración y README del repositorio; informe de pruebas del sistema (<code>docs/pruebas-sistema.md</code>) y capturas en <code>docs/capturas</code>. Estado documentado al 14 de diciembre de 2026.</p>
