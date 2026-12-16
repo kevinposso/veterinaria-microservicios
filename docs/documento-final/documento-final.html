@@ -369,6 +369,7 @@
       <li><strong>Codificación de caracteres:</strong> las tildes causaron problemas en el JSON enviado por el script de pruebas desde la consola, y los textos de ejemplo de inventario se habían escrito sin tildes. Se corrigieron los datos y el script.</li>
       <li><strong>Mensajes de error del login:</strong> el cliente HTTP por defecto no permitía leer el cuerpo de una respuesta 401, por lo que el usuario no veía el motivo del rechazo. Se cambió al cliente HTTP del JDK.</li>
       <li><strong>Consistencia sin llaves foráneas entre bases:</strong> <code>historia_clinica.medicamento_id</code> apunta a otra base de datos, por lo que la validación se hace consultando a inventario por API.</li>
+      <li><strong>Cambio respecto a la propuesta:</strong> En la propuesta se planteó guardar la historia clínica aunque inventario no respondiera; durante la implementación decidimos rechazarla con un 503 controlado para no registrar tratamientos sin descontar el stock y evitar inconsistencias.</li>
       <li><strong>Integración del trabajo en equipo:</strong> unir las ramas de cada integrante exigió acordar contratos de API y resolver conflictos mediante Pull Requests.</li>
     </ul>
 
