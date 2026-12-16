@@ -181,7 +181,7 @@ contraseñas cifradas.
 ### Documento final (`docs/documento-final/`)
 PDF con las **7 secciones que pide el enunciado**, incluyendo el diagrama de arquitectura del README,
 el modelo de datos de cada servicio, la tabla de endpoints, las pruebas realizadas y las capturas.
-Dejar la propuesta inicial en `docs/propuesta/`.
+Dejar la propuesta en `docs/propuesta/`.
 
 ---
 
