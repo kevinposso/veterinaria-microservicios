@@ -39,17 +39,42 @@ SELECT 'Kiwi', 'Ave', 'Periquito australiano', DATE '2023-02-10', 'Valentina Her
 WHERE NOT EXISTS (SELECT 1 FROM mascota WHERE nombre = 'Kiwi' AND nombre_propietario = 'Valentina Herrera');
 
 -- ===================== CITAS =====================
-INSERT INTO cita (fecha_hora, motivo, estado, mascota_id, veterinario_id)
-SELECT TIMESTAMP '2026-12-15 09:00:00', 'Vacunación anual', 'PROGRAMADA',
-       (SELECT id FROM mascota WHERE nombre = 'Max' AND nombre_propietario = 'Carlos Ruiz'),
-       (SELECT id FROM veterinario WHERE correo = 'laura.gomez@vetclinica.com')
-WHERE NOT EXISTS (SELECT 1 FROM cita WHERE fecha_hora = TIMESTAMP '2026-12-15 09:00:00' AND motivo = 'Vacunación anual');
+-- Mantiene las citas de ejemplo programadas en fechas futuras.
+UPDATE cita
+SET fecha_hora = (CURRENT_DATE + 1) + TIME '09:00:00'
+WHERE estado = 'PROGRAMADA'
+  AND motivo = 'Vacunación anual'
+  AND mascota_id = (SELECT id FROM mascota WHERE nombre = 'Max' AND nombre_propietario = 'Carlos Ruiz')
+  AND veterinario_id = (SELECT id FROM veterinario WHERE correo = 'laura.gomez@vetclinica.com');
+
+UPDATE cita
+SET fecha_hora = (CURRENT_DATE + 2) + TIME '10:30:00'
+WHERE estado = 'PROGRAMADA'
+  AND motivo = 'Revisión de piel por alergia'
+  AND mascota_id = (SELECT id FROM mascota WHERE nombre = 'Luna' AND nombre_propietario = 'María Fernanda López')
+  AND veterinario_id = (SELECT id FROM veterinario WHERE correo = 'paula.martinez@vetclinica.com');
 
 INSERT INTO cita (fecha_hora, motivo, estado, mascota_id, veterinario_id)
-SELECT TIMESTAMP '2026-12-16 10:30:00', 'Revisión de piel por alergia', 'PROGRAMADA',
+SELECT (CURRENT_DATE + 1) + TIME '09:00:00', 'Vacunación anual', 'PROGRAMADA',
+       (SELECT id FROM mascota WHERE nombre = 'Max' AND nombre_propietario = 'Carlos Ruiz'),
+       (SELECT id FROM veterinario WHERE correo = 'laura.gomez@vetclinica.com')
+WHERE NOT EXISTS (
+    SELECT 1 FROM cita
+    WHERE motivo = 'Vacunación anual'
+      AND mascota_id = (SELECT id FROM mascota WHERE nombre = 'Max' AND nombre_propietario = 'Carlos Ruiz')
+      AND veterinario_id = (SELECT id FROM veterinario WHERE correo = 'laura.gomez@vetclinica.com')
+);
+
+INSERT INTO cita (fecha_hora, motivo, estado, mascota_id, veterinario_id)
+SELECT (CURRENT_DATE + 2) + TIME '10:30:00', 'Revisión de piel por alergia', 'PROGRAMADA',
        (SELECT id FROM mascota WHERE nombre = 'Luna' AND nombre_propietario = 'María Fernanda López'),
        (SELECT id FROM veterinario WHERE correo = 'paula.martinez@vetclinica.com')
-WHERE NOT EXISTS (SELECT 1 FROM cita WHERE fecha_hora = TIMESTAMP '2026-12-16 10:30:00' AND motivo = 'Revisión de piel por alergia');
+WHERE NOT EXISTS (
+    SELECT 1 FROM cita
+    WHERE motivo = 'Revisión de piel por alergia'
+      AND mascota_id = (SELECT id FROM mascota WHERE nombre = 'Luna' AND nombre_propietario = 'María Fernanda López')
+      AND veterinario_id = (SELECT id FROM veterinario WHERE correo = 'paula.martinez@vetclinica.com')
+);
 
 INSERT INTO cita (fecha_hora, motivo, estado, mascota_id, veterinario_id)
 SELECT TIMESTAMP '2026-11-28 15:00:00', 'Control posoperatorio', 'ATENDIDA',

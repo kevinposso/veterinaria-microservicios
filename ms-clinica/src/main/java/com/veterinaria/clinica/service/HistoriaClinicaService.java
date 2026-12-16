@@ -1,6 +1,7 @@
 package com.veterinaria.clinica.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,15 +61,18 @@ public class HistoriaClinicaService {
     @Transactional
     public HistoriaClinicaResponse crear(HistoriaClinicaRequest request) {
         validarMedicamento(request);
+        var mascota = mascotaService.buscar(request.mascotaId());
+        HistoriaClinica historia = mapper.toEntity(request, mascota);
+        historia = historiaRepository.saveAndFlush(historia);
         descontarInventario(request);
-        HistoriaClinica historia = mapper.toEntity(request, mascotaService.buscar(request.mascotaId()));
-        return mapper.toResponse(historiaRepository.save(historia));
+        return mapper.toResponse(historia);
     }
 
     @Transactional
     public HistoriaClinicaResponse actualizar(Long id, HistoriaClinicaRequest request) {
         validarMedicamento(request);
         HistoriaClinica historia = buscar(id);
+        validarMedicamentoInmutable(historia, request);
         mapper.updateEntity(historia, request, mascotaService.buscar(request.mascotaId()));
         return mapper.toResponse(historia);
     }
@@ -87,6 +91,18 @@ public class HistoriaClinicaService {
         if (request.medicamentoId() != null && request.cantidad() == null) {
             throw new SolicitudInvalidaException("cantidad",
                     "La cantidad es obligatoria cuando se indica un medicamento");
+        }
+        if (request.medicamentoId() == null && request.cantidad() != null) {
+            throw new SolicitudInvalidaException("cantidad",
+                    "La cantidad solo se puede indicar cuando se selecciona un medicamento");
+        }
+    }
+
+    private void validarMedicamentoInmutable(HistoriaClinica historia, HistoriaClinicaRequest request) {
+        if (!Objects.equals(historia.getMedicamentoId(), request.medicamentoId())
+                || !Objects.equals(historia.getCantidad(), request.cantidad())) {
+            throw new SolicitudInvalidaException("medicamentoId",
+                    "El medicamento y la cantidad no se pueden modificar después de registrar la historia clínica");
         }
     }
 
