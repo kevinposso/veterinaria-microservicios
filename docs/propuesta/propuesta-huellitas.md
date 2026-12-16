@@ -1,4 +1,4 @@
-# Propuesta inicial del proyecto
+# Propuesta del proyecto
 
 ## Sistema web de gestión para la clínica veterinaria Huellitas
 
