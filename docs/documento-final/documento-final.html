@@ -221,7 +221,7 @@
   </section>
 
   <section class="section">
-    <h2>7. Modelo de datos</h2>
+    <h2>6.1. Modelo de datos</h2>
     <p>Las bases se crean en <code>database/init.sql</code>. Los esquemas de los tres servicios se derivan de las entidades JPA con <code>ddl-auto: update</code>; cada servicio carga sus datos de ejemplo con <code>data.sql</code> sin duplicarlos al reiniciar. Los tipos SQL indicados corresponden a los tipos Java y anotaciones JPA observados.</p>
     <h3>Base <code>db_clinica</code></h3>
     <table>
@@ -261,7 +261,7 @@
   </section>
 
   <section class="section">
-    <h2>8. Catálogo de endpoints</h2>
+    <h2>6.2. Catálogo de endpoints</h2>
     <p>Las rutas se invocan a través de <code>http://localhost:8090</code>. Los códigos se contrastaron con los controladores y, cuando se indica, con las pruebas del 11 de diciembre de 2026.</p>
     <h3>ms-clinica · <code>/api/clinica</code></h3>
     <table>
@@ -309,7 +309,7 @@
   </section>
 
   <section class="section">
-    <h2>9. Pruebas realizadas</h2>
+    <h2>6.3. Pruebas realizadas</h2>
     <p>La batería de pruebas de API (<code>docs/probar-api.sh</code>) se ejecutó el 11 de diciembre de 2026 a través del Gateway y se repitió el 14 de diciembre de 2026 sobre la integración de todas las ramas, después de <code>docker compose down -v</code> y <code>up --build</code>. Cada ejecución contabilizó 64 solicitudes HTTP y 15 aserciones adicionales. Los casos de usuarios y login se verificaron por separado (Figuras 5, 13, 14 y 15).</p>
     <table>
       <thead><tr><th>Área</th><th>Casos verificados</th><th>Resultado real</th><th>Estado</th></tr></thead>
@@ -336,14 +336,14 @@
   </section>
 
   <section class="section">
-    <h2>10. Evidencias del sistema</h2>
+    <h2>6.4. Evidencias del sistema</h2>
     <p>Se incorporan las capturas del sistema en funcionamiento. Las pantallas del frontend se tomaron con la sesión del usuario ADMIN iniciada.</p>
     <figure><img src="../capturas/01-docker-compose-ps.png" alt="docker compose ps con siete contenedores saludables"><figcaption>Figura 1. Estado de Docker Compose: siete contenedores en estado healthy.</figcaption></figure>
     <figure><img src="../capturas/02-eureka-servicios.png" alt="Panel de Eureka con cinco servicios"><figcaption>Figura 2. Eureka con los servicios de gateway, usuarios, clínica, inventario y frontend registrados.</figcaption></figure>
     <figure><img src="../capturas/03-api-gateway-clinica.png" alt="Pruebas de API de clínica"><figcaption>Figura 3. Pruebas de ms-clinica a través del API Gateway.</figcaption></figure>
     <figure><img src="../capturas/04-api-gateway-inventario.png" alt="Pruebas de API de inventario"><figcaption>Figura 4. Pruebas de ms-inventario, incluido el descuento de stock y el conflicto por stock insuficiente.</figcaption></figure>
     <figure class="alta"><img src="../capturas/05-api-gateway-usuarios.png" alt="Pruebas de API de usuarios"><figcaption>Figura 5. Pruebas de ms-usuarios a través del API Gateway: login exitoso (200), credenciales inválidas (401), alta, duplicado, validación, consulta inexistente y eliminación.</figcaption></figure>
-    <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 6. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento.</figcaption></figure>
+    <figure><img src="../capturas/06-circuit-breaker-503.png" alt="Respuesta 503 del Circuit Breaker"><figcaption>Figura 6. Circuit Breaker: ms-inventario detenido y respuesta 503 de fallback al crear una historia con medicamento mediante <code>POST /api/clinica/historias</code>.</figcaption></figure>
     <figure><img src="../capturas/07-frontend-inicio.png" alt="Pantalla de inicio"><figcaption>Figura 7. Inicio de Huellitas con indicadores y próximas citas.</figcaption></figure>
     <figure><img src="../capturas/08-frontend-mascotas.png" alt="Pantalla de mascotas"><figcaption>Figura 8. Listado de mascotas.</figcaption></figure>
     <figure><img src="../capturas/09-frontend-veterinarios.png" alt="Pantalla de veterinarios"><figcaption>Figura 9. Listado de veterinarios.</figcaption></figure>
@@ -356,7 +356,7 @@
   </section>
 
   <section class="section">
-    <h2>11. Conclusiones finales del proyecto</h2>
+    <h2>7. Conclusiones finales del proyecto</h2>
     <p>Huellitas integra una interfaz web con servicios distribuidos para administrar los principales procesos de una clínica veterinaria. La separación de usuarios, clínica e inventario, las bases PostgreSQL independientes, el enrutamiento con Gateway y el descubrimiento con Eureka conforman una estructura modular que puede evolucionar por servicio.</p>
     <p>La integración de historias clínicas con inventario demuestra una operación interservicio real: el stock se descuenta al asociar un medicamento y, ante indisponibilidad de inventario, el Circuit Breaker entrega un error controlado sin persistir una historia incompleta. El servicio de usuarios completa el sistema: guarda las contraseñas con BCrypt, valida el login sin revelar qué correos existen, y el frontend exige iniciar sesión y restringe la administración de usuarios al rol ADMIN.</p>
 
